@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -12,6 +12,7 @@ interface CitaOfflinePendiente {
   meta: {
     pacienteNombre: string;
     curpPaciente: string;
+    telefonoPaciente?: string;
     nombreDoctor: string;
     rolDoctor: string;
     colorDoctor: string;
@@ -77,14 +78,15 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
     '#475569'  // Gris pizarra
   ];
   doctorFiltroAgenda: number = 0; // 0 = Todos los médicos
+  private filtroDoctorInicializado: boolean = false;
 
   // Usuario/Médico autenticado dinámicamente desde la BD
   doctorActual: any = {
-    id: 1,
+    id: 0,
     nombre: 'Cargando...',
-    especialidad: 'Médico Cirujano',
+    especialidad: 'Personal Clínico',
     cedula: 'En trámite',
-    rol: 'Doctor',
+    rol: '',
     iniciales: 'MS',
     colorAgenda: '#2563eb'
   };
@@ -113,6 +115,21 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
   mostrarModalDetalleConsulta: boolean = false;
   consultaSeleccionada: any = null;
 
+  // Modales: Detalle de Cita, Expediente Rápido y Ventanita de Próxima Cita
+  mostrarModalDetalleCita: boolean = false;
+  citaSeleccionada: any = null;
+  mostrarModalExpedientePaciente: boolean = false;
+  pacienteExpediente: any = null;
+  expedienteNotas: any[] = [];
+  cargandoExpediente: boolean = false;
+
+  mostrarModalProximaCita: boolean = false;
+  borradorProximaCita = {
+    fecha: '',
+    hora: '',
+    duracion: 30
+  };
+
   // Búsquedas y ordenamiento
   terminoBusquedaPaciente: string = '';
   pacientesFiltrados: any[] = [];
@@ -139,7 +156,9 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
     planTerapeutico: '',
     recetaMedicamentos: '',
     estudiosAuxiliares: '',
-    fechaProximaCita: ''
+    fechaProximaCita: '',
+    horaProximaCita: '',
+    duracionProximaCita: 30
   };
 
   // Formularios de Modales (Pacientes, Citas, Inventario, Personal)
@@ -148,7 +167,8 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
     pacienteId: 0,
     doctorId: 1,
     fecha: this.fechaHoyISO,
-    hora: '09:00',
+    hora: '',
+    duracion: 30,
     motivoConsulta: '',
     notasRecepcion: ''
   };
@@ -177,6 +197,10 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
   consultasDeHoy: number = 0;
   inventarioCritico: number = 0;
 
+  // Horario laboral para bloques de 30 min / 1 hora / 2 horas
+  private readonly HORA_APERTURA_MIN = 8 * 60;  // 08:00 AM
+  private readonly HORA_CIERRE_MIN = 19 * 60;   // 07:00 PM
+
   // ================= PWA / MODO OFFLINE =================
   private readonly KEY_CACHE = 'cache_dashboard_medical_staff';
   private readonly KEY_COLA_CITAS = 'cola_offline_citas_ms';
@@ -189,10 +213,12 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
 
   private readonly onOfflineHandler = () => {
     this.isOffline = true;
+    this.cdr.detectChanges();
   };
 
   private readonly onOnlineHandler = () => {
     this.isOffline = false;
+    this.cdr.detectChanges();
     if (this.totalPendientesSync > 0) {
       this.sincronizarPendientes();
     } else {
@@ -210,14 +236,26 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
   apiClinicas = `${this.apiBase}/Clinicas`;
   apiAdmin = `${this.apiBase}/Admin`;
 
-  constructor(private http: HttpClient, private router: Router) {}
+  constructor(
+    private http: HttpClient,
+    private router: Router,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   get totalPendientesSync(): number {
     return this.colaCitasOffline.length + this.colaConsultasOffline.length;
   }
 
   ngOnInit() {
-    if (!localStorage.getItem('token_medical_staff')) {
+    const token = localStorage.getItem('token_medical_staff');
+    if (!token) {
+      this.router.navigate(['/']);
+      return;
+    }
+
+    this.inicializarUsuarioDesdeToken(token);
+
+    if (this.obtenerRolActual() === 'paciente') {
       this.router.navigate(['/']);
       return;
     }
@@ -239,14 +277,70 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
 
     if (!this.isOffline && this.totalPendientesSync > 0) {
       this.sincronizarPendientes();
-    } else {
+    } else if (!this.isOffline) {
       this.cargarDatosReales();
     }
+    this.cdr.detectChanges();
   }
 
   ngOnDestroy() {
     window.removeEventListener('offline', this.onOfflineHandler);
     window.removeEventListener('online', this.onOnlineHandler);
+  }
+
+  private inicializarUsuarioDesdeToken(token: string) {
+    try {
+      const base64Url = token.split('.')[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const jsonPayload = decodeURIComponent(
+        atob(base64)
+          .split('')
+          .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+          .join('')
+      );
+      const payload = JSON.parse(jsonPayload);
+
+      const id = Number(
+        payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'] ||
+        payload['nameid'] ||
+        0
+      );
+      const nombre =
+        payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'] ||
+        payload['name'] ||
+        localStorage.getItem('nombre_usuario') ||
+        'Usuario';
+      const rol =
+        payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] ||
+        payload['role'] ||
+        localStorage.getItem('rol_usuario') ||
+        '';
+      const clinicaId = Number(payload['ClinicaId'] || localStorage.getItem('clinica_id') || 0);
+
+      if (rol) localStorage.setItem('rol_usuario', rol);
+      if (clinicaId > 0) localStorage.setItem('clinica_id', String(clinicaId));
+
+      const partes = String(nombre).trim().split(/\s+/);
+      const iniciales = partes.length > 1
+        ? (partes[0][0] + partes[1][0]).toUpperCase()
+        : String(nombre).substring(0, 2).toUpperCase();
+
+      this.doctorActual = {
+        ...this.doctorActual,
+        id,
+        nombre,
+        rol,
+        especialidad: rol || 'Personal Clínico',
+        iniciales
+      };
+
+      if (rol.toLowerCase() === 'doctor' && id > 0) {
+        this.doctorFiltroAgenda = id;
+        this.filtroDoctorInicializado = true;
+      }
+    } catch {
+      // Si el token no se puede decodificar, procesarUsuarios lo completará
+    }
   }
 
   // ================= GESTIÓN DE CACHÉ Y COLAS OFFLINE =================
@@ -293,14 +387,17 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
       if (Array.isArray(cache.citas)) {
         this.citasServidor = cache.citas;
       }
-      if (Array.isArray(cache.notas)) {
+      if (Array.isArray(cache.notas) && this.permisos.verHistorial) {
         this.notasServidor = cache.notas;
       }
       this.combinarCitasConOffline();
-      this.combinarNotasConOffline();
+      if (this.permisos.verHistorial) {
+        this.combinarNotasConOffline();
+      }
     } catch {
       // Sin caché previo
     }
+    this.cdr.detectChanges();
   }
 
   private combinarCitasConOffline() {
@@ -316,7 +413,9 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
       fechaHoraSegura: cita.fechaHora,
       fechaLocalISO: this.obtenerFechaLocalISO(cita.fechaHora),
       pacienteNombre: cita.nombrePaciente || 'Paciente',
+      telefonoPaciente: cita.telefonoPaciente || '',
       motivo: cita.motivoConsulta || 'Consulta general',
+      motivoCancelacion: cita.motivoCancelacion || '',
       colorDoctor: this.obtenerColorDoctor(cita.doctorId, cita.colorDoctor),
       pendienteSync: false
     }));
@@ -327,6 +426,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
       pacienteId: item.payload.pacienteId,
       nombrePaciente: item.meta.pacienteNombre,
       curpPaciente: item.meta.curpPaciente,
+      telefonoPaciente: item.meta.telefonoPaciente || '',
       doctorId: item.payload.doctorId,
       nombreDoctor: item.meta.nombreDoctor,
       rolDoctor: item.meta.rolDoctor,
@@ -339,6 +439,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
       motivo: item.payload.motivoConsulta || 'Consulta general',
       estado: citasCompletadasOffline.has(item.tempId) ? 'Completada' : (item.payload.estado || 'Agendada'),
       notasRecepcion: item.payload.notasRecepcion,
+      motivoCancelacion: '',
       pendienteSync: true
     }));
 
@@ -346,11 +447,19 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
       (a, b) => new Date(a.fechaHoraSegura).getTime() - new Date(b.fechaHoraSegura).getTime()
     );
 
-    this.citasDeHoy = this.todasLasCitas.filter(
-      c => c.fechaLocalISO === this.fechaHoyISO
-    );
+    const esDoctor = this.obtenerRolActual() === 'doctor' && Number(this.doctorActual.id) > 0;
+    const baseResumen = esDoctor
+      ? this.todasLasCitas.filter(c => Number(c.doctorId) === Number(this.doctorActual.id))
+      : this.todasLasCitas;
+
+    this.citasDeHoy = baseResumen.filter(c => c.fechaLocalISO === this.fechaHoyISO);
+    this.estadisticasAdmin.citasPendientes = baseResumen.filter(
+      c => c.estado === 'Pendiente' || c.estado === 'Agendada'
+    ).length;
+
     this.filtrarAgendaPorDia(this.fechaFiltroAgenda);
     this.generarCalendario();
+    this.cdr.detectChanges();
   }
 
   private combinarNotasConOffline() {
@@ -378,15 +487,20 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
       (a, b) => new Date(b.fechaConsultaSegura).getTime() - new Date(a.fechaConsultaSegura).getTime()
     );
 
-    this.consultasDeHoy = this.consultasRealizadas.filter(
-      c => c.fechaLocalISO === this.fechaHoyISO
-    ).length;
+    const esDoctor = this.obtenerRolActual() === 'doctor' && Number(this.doctorActual.id) > 0;
+    this.consultasDeHoy = this.consultasRealizadas.filter(c => {
+      const esHoy = c.fechaLocalISO === this.fechaHoyISO;
+      return esDoctor ? esHoy && Number(c.doctorId) === Number(this.doctorActual.id) : esHoy;
+    }).length;
+
     this.filtrarHistorial(this.fechaFiltroHistorial);
+    this.cdr.detectChanges();
   }
 
   manejarClickSincronizacion() {
     if (this.isOffline || !navigator.onLine) {
       this.isOffline = !navigator.onLine;
+      this.cdr.detectChanges();
       if (this.isOffline) {
         Swal.fire(
           'Sin conexión a internet',
@@ -412,6 +526,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
     }
 
     this.sincronizando = true;
+    this.cdr.detectChanges();
     let subidos = 0;
     let errores = 0;
     const mapaCitasIds = new Map<number, number>();
@@ -487,6 +602,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
     }
 
     this.sincronizando = false;
+    this.cdr.detectChanges();
 
     if (subidos > 0) {
       Swal.fire({
@@ -504,12 +620,206 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
       this.cargarDatosReales();
     } else {
       this.combinarCitasConOffline();
-      this.combinarNotasConOffline();
+      if (this.permisos.verHistorial) {
+        this.combinarNotasConOffline();
+      }
     }
   }
 
   private esErrorDeRed(err: any): boolean {
     return this.isOffline || !navigator.onLine || err?.status === 0;
+  }
+
+  // ================= HORARIOS DISPONIBLES (08:00 A 19:00 — 30 MIN / 1 H / 2 H) =================
+  private formatearHora12(totalMin: number): string {
+    const h = Math.floor(totalMin / 60);
+    const m = totalMin % 60;
+    const sufijo = h >= 12 ? 'PM' : 'AM';
+    const h12 = h % 12 || 12;
+    return `${h12}:${String(m).padStart(2, '0')} ${sufijo}`;
+  }
+
+  private formatearHora24(totalMin: number): string {
+    const h = Math.floor(totalMin / 60);
+    const m = totalMin % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  }
+
+  formatearHora24A12(hora24: string | null | undefined): string {
+    if (!hora24 || !hora24.includes(':')) return '';
+    const [h, m] = hora24.split(':').map(Number);
+    if (isNaN(h) || isNaN(m)) return hora24;
+    return this.formatearHora12(h * 60 + m);
+  }
+
+  formatearFechaCorta(fechaISO: string | null | undefined): string {
+    if (!fechaISO || !fechaISO.includes('-')) return '';
+    const [y, m, d] = fechaISO.substring(0, 10).split('-');
+    return `${d}/${m}/${y}`;
+  }
+
+  obtenerHorariosDisponibles(
+    doctorId: number,
+    fechaISO: string,
+    duracionMin: number = 30
+  ): {
+    valor: string;
+    etiqueta: string;
+    etiquetaFin: string;
+    ocupado: boolean;
+    pasado: boolean;
+    pacienteOcupante: string;
+  }[] {
+    if (!fechaISO || !doctorId) return [];
+
+    const duracion = [30, 60, 120].includes(Number(duracionMin)) ? Number(duracionMin) : 30;
+    const hoyISO = this.obtenerFechaLocalISO(new Date());
+    const ahora = new Date();
+    const minutosAhora = ahora.getHours() * 60 + ahora.getMinutes();
+
+    const citasDoctorDia = this.todasLasCitas
+      .filter(c =>
+        Number(c.doctorId) === Number(doctorId) &&
+        c.fechaLocalISO === fechaISO &&
+        c.estado !== 'Cancelada'
+      )
+      .map(c => {
+        const dt = new Date(c.fechaHoraSegura || c.fechaHora);
+        const inicio = dt.getHours() * 60 + dt.getMinutes();
+        const notas = String(c.notasRecepcion || '');
+        const durCita = notas.includes('[120 min]') ? 120 : (notas.includes('[60 min]') ? 60 : 30);
+        return {
+          inicio,
+          fin: inicio + durCita,
+          pacienteNombre: c.pacienteNombre || c.nombrePaciente || 'Paciente'
+        };
+      });
+
+    const slots: {
+      valor: string;
+      etiqueta: string;
+      etiquetaFin: string;
+      ocupado: boolean;
+      pasado: boolean;
+      pacienteOcupante: string;
+    }[] = [];
+
+    for (let m = this.HORA_APERTURA_MIN; m + duracion <= this.HORA_CIERRE_MIN; m += duracion) {
+      const finSlot = m + duracion;
+      const pasado = fechaISO < hoyISO || (fechaISO === hoyISO && m <= minutosAhora);
+      const citaEmpalmada = citasDoctorDia.find(c => m < c.fin && finSlot > c.inicio);
+
+      slots.push({
+        valor: this.formatearHora24(m),
+        etiqueta: this.formatearHora12(m),
+        etiquetaFin: this.formatearHora12(finSlot),
+        ocupado: !!citaEmpalmada,
+        pasado,
+        pacienteOcupante: citaEmpalmada ? citaEmpalmada.pacienteNombre : ''
+      });
+    }
+
+    return slots;
+  }
+
+  get horariosModalCita() {
+    return this.obtenerHorariosDisponibles(
+      Number(this.nuevaCitaForm.doctorId),
+      this.nuevaCitaForm.fecha,
+      Number(this.nuevaCitaForm.duracion || 30)
+    );
+  }
+
+  get tieneHorariosLibresModalCita(): boolean {
+    return this.horariosModalCita.some(s => !s.ocupado && !s.pasado);
+  }
+
+  seleccionarPrimerHorarioLibreAgenda() {
+    const libre = this.horariosModalCita.find(s => !s.ocupado && !s.pasado);
+    this.nuevaCitaForm.hora = libre ? libre.valor : '';
+  }
+
+  cambiarDuracionModalCita(duracion: number) {
+    this.nuevaCitaForm.duracion = duracion;
+    this.seleccionarPrimerHorarioLibreAgenda();
+  }
+
+  // --- VENTANITA FLOTANTE DE PRÓXIMA CITA EN CONSULTA ---
+  get horariosBorradorProximaCita() {
+    return this.obtenerHorariosDisponibles(
+      Number(this.doctorActual.id || 1),
+      this.borradorProximaCita.fecha,
+      Number(this.borradorProximaCita.duracion || 30)
+    );
+  }
+
+  get tieneHorariosLibresBorradorProximaCita(): boolean {
+    return this.horariosBorradorProximaCita.some(s => !s.ocupado && !s.pasado);
+  }
+
+  get totalCitasDiaBorrador(): number {
+    if (!this.borradorProximaCita.fecha) return 0;
+    return this.todasLasCitas.filter(c =>
+      Number(c.doctorId) === Number(this.doctorActual.id || 1) &&
+      c.fechaLocalISO === this.borradorProximaCita.fecha &&
+      c.estado !== 'Cancelada'
+    ).length;
+  }
+
+  abrirModalProximaCita() {
+    const manana = new Date();
+    manana.setDate(manana.getDate() + 1);
+
+    this.borradorProximaCita = {
+      fecha: this.signosVitales.fechaProximaCita || this.obtenerFechaLocalISO(manana),
+      hora: this.signosVitales.horaProximaCita || '',
+      duracion: this.signosVitales.duracionProximaCita || 30
+    };
+
+    const actualValida = this.horariosBorradorProximaCita.some(
+      s => s.valor === this.borradorProximaCita.hora && !s.ocupado && !s.pasado
+    );
+    if (!actualValida) {
+      this.alCambiarFechaBorradorProximaCita();
+    }
+
+    this.mostrarModalProximaCita = true;
+    this.cdr.detectChanges();
+  }
+
+  cerrarModalProximaCita() {
+    this.mostrarModalProximaCita = false;
+    this.cdr.detectChanges();
+  }
+
+  alCambiarFechaBorradorProximaCita() {
+    const libre = this.horariosBorradorProximaCita.find(s => !s.ocupado && !s.pasado);
+    this.borradorProximaCita.hora = libre ? libre.valor : '';
+  }
+
+  cambiarDuracionBorradorProximaCita(duracion: number) {
+    this.borradorProximaCita.duracion = duracion;
+    this.alCambiarFechaBorradorProximaCita();
+  }
+
+  confirmarProximaCitaDesdeModal() {
+    if (!this.borradorProximaCita.fecha || !this.borradorProximaCita.hora) {
+      Swal.fire('Elige un horario', 'Selecciona una fecha y una hora disponible antes de confirmar.', 'warning');
+      return;
+    }
+
+    this.signosVitales.fechaProximaCita = this.borradorProximaCita.fecha;
+    this.signosVitales.horaProximaCita = this.borradorProximaCita.hora;
+    this.signosVitales.duracionProximaCita = this.borradorProximaCita.duracion;
+    this.mostrarModalProximaCita = false;
+    this.cdr.detectChanges();
+  }
+
+  quitarProximaCita() {
+    this.signosVitales.fechaProximaCita = '';
+    this.signosVitales.horaProximaCita = '';
+    this.signosVitales.duracionProximaCita = 30;
+    this.cdr.detectChanges();
   }
 
   // --- UTILIDADES DE FECHA LOCAL, COLORES Y MENSAJES DE ERROR ---
@@ -638,7 +948,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
     }));
 
     const doctoresActivos = this.listaPersonal.filter(
-      u => u.rol?.toLowerCase() === 'doctor' && u.estado !== 'Suspendido'
+      u => (u.rol?.toLowerCase() === 'doctor' || u.rol?.toLowerCase() === 'admin') && u.estado !== 'Suspendido'
     );
     this.listaDoctores = doctoresActivos.length > 0
       ? doctoresActivos
@@ -664,8 +974,15 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
         iniciales: iniciales,
         colorAgenda: usuarioActivo.colorAgenda || '#2563eb'
       };
+      localStorage.setItem('rol_usuario', usuarioActivo.rol);
       this.nuevaCitaForm.doctorId = usuarioActivo.id;
+
+      if (!this.filtroDoctorInicializado && usuarioActivo.rol?.toLowerCase() === 'doctor') {
+        this.doctorFiltroAgenda = usuarioActivo.id;
+        this.filtroDoctorInicializado = true;
+      }
     }
+    this.cdr.detectChanges();
   }
 
   private procesarPacientes(res: any[]) {
@@ -679,7 +996,9 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
         alergias: p.alergias || 'Ninguna'
       };
     });
+    this.estadisticasAdmin.totalPacientes = this.directorioPacientes.length;
     this.filtrarPacientes();
+    this.cdr.detectChanges();
   }
 
   private procesarInventario(res: any[]) {
@@ -691,6 +1010,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
     }));
     this.inventarioCritico = this.inventario.filter(i => i.cantidad < 10).length;
     this.aplicarFiltrosInventario();
+    this.cdr.detectChanges();
   }
 
   // --- CARGA DE DATOS (NUBE + RESPALDO OFFLINE) ---
@@ -716,10 +1036,14 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
             telefono: c.telefono || '644 415 3044'
           };
           localStorage.setItem('config_clinica_medical_staff', JSON.stringify(this.configClinica));
+          this.cdr.detectChanges();
         }
       },
       error: (err) => {
-        if (err?.status === 0) this.isOffline = true;
+        if (err?.status === 0) {
+          this.isOffline = true;
+          this.cargarCacheLocal();
+        }
       }
     });
 
@@ -729,10 +1053,11 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
         if (stats) {
           this.estadisticasAdmin = {
             totalCitasHoy: stats.totalCitasHoy ?? 0,
-            citasPendientes: stats.citasPendientes ?? 0,
-            totalPacientes: stats.totalPacientes ?? 0
+            citasPendientes: stats.citasPendientes ?? this.estadisticasAdmin.citasPendientes,
+            totalPacientes: stats.totalPacientes ?? this.directorioPacientes.length
           };
           this.actualizarCacheLocal({ stats: this.estadisticasAdmin });
+          this.cdr.detectChanges();
         }
       },
       error: () => {}
@@ -743,10 +1068,14 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
       next: (usuarios) => {
         this.procesarUsuarios(usuarios);
         this.actualizarCacheLocal({ usuarios });
+        this.combinarCitasConOffline();
       },
       error: (err) => {
         if (err.status === 401) this.cerrarSesion();
-        if (err.status === 0) this.isOffline = true;
+        if (err.status === 0) {
+          this.isOffline = true;
+          this.cargarCacheLocal();
+        }
       }
     });
 
@@ -756,7 +1085,9 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
         this.procesarPacientes(res);
         this.actualizarCacheLocal({ pacientes: res });
         this.cargarCitas();
-        this.cargarHistorialConsultas();
+        if (this.permisos.verHistorial) {
+          this.cargarHistorialConsultas();
+        }
       },
       error: (err) => {
         if (err.status === 0) {
@@ -793,6 +1124,8 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
   }
 
   cargarHistorialConsultas() {
+    if (!this.permisos.verHistorial) return;
+
     this.http.get<any[]>(this.apiNotas).subscribe({
       next: (res) => {
         this.notasServidor = res;
@@ -809,29 +1142,211 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
   }
 
   cambiarPestana(pestana: string) {
+    if (pestana === 'citas' && !this.permisos.verAgenda) return;
+    if (pestana === 'consulta' && !this.permisos.verConsulta) return;
+    if (pestana === 'historial' && !this.permisos.verHistorial) return;
+    if (pestana === 'pacientes' && !this.permisos.verPacientes) return;
+    if (pestana === 'inventario' && !this.permisos.verInventario) return;
+    if (pestana === 'personal' && !this.permisos.verPersonal) return;
+
     this.activeTab = pestana;
     this.pacienteEnConsulta = null;
+    this.mostrarModalProximaCita = false;
     if (!this.isOffline && navigator.onLine) {
       this.cargarDatosReales();
     } else {
       this.combinarCitasConOffline();
-      this.combinarNotasConOffline();
+      if (this.permisos.verHistorial) {
+        this.combinarNotasConOffline();
+      }
+      this.cdr.detectChanges();
     }
   }
 
   abrirPerfilClinica() {
+    if (!this.permisos.verClinica) return;
     const idClinica = this.configClinica?.id > 0 ? this.configClinica.id : 1;
     this.router.navigate(['/clinica', idClinica]);
   }
+
   esImagenLogo(valor: string | null | undefined): boolean {
     if (!valor) return false;
     return valor.startsWith('http://') || valor.startsWith('https://') || valor.startsWith('data:image/');
   }
 
+  // ================= PERMISOS POR ROL (OPCIÓN 1) =================
+  private obtenerRolActual(): string {
+    const rolDirecto = (this.doctorActual as any)?.rol || localStorage.getItem('rol_usuario');
+    if (rolDirecto) return String(rolDirecto).trim().toLowerCase();
+
+    const token = localStorage.getItem('token_medical_staff');
+    if (!token) return '';
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+      const rolJwt =
+        payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] ||
+        payload['role'] ||
+        '';
+      return String(rolJwt).trim().toLowerCase();
+    } catch {
+      return '';
+    }
+  }
+
+  get permisos() {
+    const rol = this.obtenerRolActual();
+    const esAdmin = rol === 'admin';
+    const esDoctor = rol === 'doctor';
+    const esRecepcion = rol === 'recepcionista';
+
+    return {
+      verClinica: esAdmin,
+      verAgenda: esAdmin || esDoctor || esRecepcion,
+      verConsulta: esAdmin || esDoctor,
+      verHistorial: esAdmin || esDoctor,
+      verPacientes: esAdmin || esDoctor || esRecepcion,
+      verInventario: esAdmin || esDoctor || esRecepcion,
+      verPersonal: esAdmin,
+      aceptarCitas: esAdmin || esRecepcion,
+      eliminarCitas: esAdmin || esRecepcion,
+      eliminarPacientes: esAdmin,
+      editarInventario: esAdmin || esRecepcion,
+      borrarInventario: esAdmin
+    };
+  }
+
+  aceptarCita(cita: any) {
+    if (!cita?.id || cita.pendienteSync || !this.permisos.aceptarCitas) return;
+
+    this.http.put<any>(`${this.apiCitas}/${cita.id}/aceptar`, {}).subscribe({
+      next: (res) => {
+        cita.estado = 'Agendada';
+        if (this.citaSeleccionada?.id === cita.id) {
+          this.citaSeleccionada = { ...this.citaSeleccionada, estado: 'Agendada' };
+        }
+        this.cargarCitas();
+        this.cdr.detectChanges();
+        Swal.fire({
+          title: 'Cita aceptada',
+          text: res?.mensaje || 'La cita quedó confirmada en la agenda.',
+          icon: 'success',
+          timer: 1400,
+          showConfirmButton: false
+        });
+      },
+      error: (err) => {
+        Swal.fire('Error', this.extraerMensajeError(err, 'No se pudo aceptar la cita.'), 'error');
+      }
+    });
+  }
+
   cerrarSesion() {
     localStorage.removeItem('token_medical_staff');
     localStorage.removeItem('correo_usuario');
+    localStorage.removeItem('rol_usuario');
+    localStorage.removeItem('nombre_usuario');
+    localStorage.removeItem('clinica_id');
+    localStorage.removeItem('paciente_id');
     this.router.navigate(['/']);
+  }
+
+  // ================= DETALLE DE CITA (TELÉFONO / LLAMAR / WHATSAPP GRATIS / EXPEDIENTE) =================
+  abrirDetalleCita(cita: any, event?: Event) {
+    if (event) event.stopPropagation();
+    this.citaSeleccionada = cita;
+    this.mostrarModalDetalleCita = true;
+    this.cdr.detectChanges();
+  }
+
+  obtenerTelefonoCita(cita: any): string {
+    if (!cita) return '';
+    if (cita.telefonoPaciente && String(cita.telefonoPaciente).trim()) {
+      return String(cita.telefonoPaciente).trim();
+    }
+    const pac = this.directorioPacientes.find(p => Number(p.id) === Number(cita.pacienteId));
+    return pac?.telefono ? String(pac.telefono).trim() : '';
+  }
+
+  private formatearTelefonoWhatsApp(telefono: string): string {
+    const digitos = (telefono || '').replace(/\D/g, '');
+    if (!digitos) return '';
+    return digitos.length === 10 ? `52${digitos}` : digitos;
+  }
+
+  generarLinkWhatsAppCita(cita: any): string {
+    const tel = this.formatearTelefonoWhatsApp(this.obtenerTelefonoCita(cita));
+    if (!tel) return '';
+    const fechaTxt = new Date(cita.fechaHoraSegura || cita.fechaHora).toLocaleString('es-MX', {
+      dateStyle: 'medium',
+      timeStyle: 'short'
+    });
+    const texto = `Hola ${cita.pacienteNombre}, te contactamos de ${this.configClinica.nombre} para confirmar tu cita del ${fechaTxt} con ${cita.nombreDoctor}. ¿Nos confirmas tu asistencia?`;
+    return `https://wa.me/${tel}?text=${encodeURIComponent(texto)}`;
+  }
+
+  generarLinkWhatsAppPaciente(paciente: any): string {
+    const tel = this.formatearTelefonoWhatsApp(paciente?.telefono || '');
+    if (!tel) return '';
+    const texto = `Hola ${paciente.nombreCompleto || paciente.nombre}, te saludamos de ${this.configClinica.nombre}.`;
+    return `https://wa.me/${tel}?text=${encodeURIComponent(texto)}`;
+  }
+
+  verExpedienteDesdeCita(cita: any) {
+    const pac = this.directorioPacientes.find(p => Number(p.id) === Number(cita?.pacienteId));
+    if (!pac) {
+      Swal.fire('Paciente no encontrado', 'No se encontró el expediente completo en el directorio.', 'info');
+      return;
+    }
+    this.mostrarModalDetalleCita = false;
+    this.abrirExpedientePaciente(pac);
+  }
+
+  abrirExpedientePaciente(paciente: any) {
+    this.pacienteExpediente = { ...paciente };
+    this.expedienteNotas = [];
+    this.mostrarModalExpedientePaciente = true;
+
+    if (!this.permisos.verHistorial) {
+      this.cargandoExpediente = false;
+      this.cdr.detectChanges();
+      return;
+    }
+
+    this.cargandoExpediente = true;
+    this.cdr.detectChanges();
+
+    if (this.isOffline || !navigator.onLine) {
+      this.expedienteNotas = this.consultasRealizadas.filter(
+        c => Number(c.pacienteId) === Number(paciente.id)
+      );
+      this.cargandoExpediente = false;
+      this.cdr.detectChanges();
+      return;
+    }
+
+    this.http.get<any[]>(`${this.apiNotas}/historial/${paciente.id}`).subscribe({
+      next: (notas) => {
+        const remotas = (Array.isArray(notas) ? notas : []).map(n => ({
+          ...n,
+          pacienteNombre: n.nombrePaciente || paciente.nombreCompleto,
+          fechaConsultaSegura: n.fechaRegistro,
+          pendienteSync: false
+        }));
+        const locales = this.consultasRealizadas.filter(
+          c => c.pendienteSync && Number(c.pacienteId) === Number(paciente.id)
+        );
+        this.expedienteNotas = [...locales, ...remotas];
+        this.cargandoExpediente = false;
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.expedienteNotas = this.consultasRealizadas.filter(
+          c => Number(c.pacienteId) === Number(paciente.id)
+        );
+        this.cargandoExpediente = false;
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   // --- FILTROS DE AGENDA (POR DÍA Y POR DOCTOR) E HISTORIAL ---
@@ -860,6 +1375,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
   abrirDetalleConsulta(consulta: any) {
     this.consultaSeleccionada = consulta;
     this.mostrarModalDetalleConsulta = true;
+    this.cdr.detectChanges();
   }
 
   exportarHistorialCSV() {
@@ -959,6 +1475,8 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
   }
 
   borrarPaciente(id: number) {
+    if (!this.permisos.eliminarPacientes) return;
+
     Swal.fire({
       title: '¿Eliminar expediente?',
       text: 'Esta acción borrará al paciente del directorio.',
@@ -979,7 +1497,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
     });
   }
 
-  // --- CRUD CITAS (CON SOPORTE OFFLINE PWA) ---
+  // --- CRUD CITAS (CON SOPORTE OFFLINE PWA + 30 MIN / 1 HORA / 2 HORAS) ---
   abrirModalAgendarCita() {
     this.nuevaCitaForm = {
       pacienteId: this.directorioPacientes.length ? this.directorioPacientes[0].id : 0,
@@ -987,10 +1505,12 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
         ? this.doctorFiltroAgenda
         : (this.listaDoctores.length ? this.listaDoctores[0].id : (this.doctorActual.id || 1)),
       fecha: this.fechaFiltroAgenda || this.fechaHoyISO,
-      hora: '10:00',
+      hora: '',
+      duracion: 30,
       motivoConsulta: '',
       notasRecepcion: ''
     };
+    this.seleccionarPrimerHorarioLibreAgenda();
     this.mostrarModalCita = true;
   }
 
@@ -1005,6 +1525,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
       meta: {
         pacienteNombre: pac?.nombreCompleto || 'Paciente',
         curpPaciente: pac?.curp || '',
+        telefonoPaciente: pac?.telefono || '',
         nombreDoctor: doc?.nombre || this.doctorActual.nombre,
         rolDoctor: doc?.rol || 'Doctor',
         colorDoctor: this.obtenerColorDoctor(payloadCita.doctorId, doc?.colorAgenda)
@@ -1030,12 +1551,17 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
   }
 
   guardarNuevaCita() {
-    if (!this.nuevaCitaForm.pacienteId || !this.nuevaCitaForm.fecha || !this.nuevaCitaForm.motivoConsulta) {
-      Swal.fire('Datos incompletos', 'Selecciona un paciente, fecha y motivo de consulta.', 'warning');
+    if (!this.nuevaCitaForm.pacienteId || !this.nuevaCitaForm.fecha || !this.nuevaCitaForm.hora || !this.nuevaCitaForm.motivoConsulta) {
+      Swal.fire('Datos incompletos', 'Selecciona paciente, fecha, un horario disponible y motivo de consulta.', 'warning');
       return;
     }
 
-    const fechaHoraISO = new Date(`${this.nuevaCitaForm.fecha}T${this.nuevaCitaForm.hora || '09:00'}:00`).toISOString();
+    const duracion = [30, 60, 120].includes(Number(this.nuevaCitaForm.duracion))
+      ? Number(this.nuevaCitaForm.duracion)
+      : 30;
+    const fechaHoraISO = new Date(`${this.nuevaCitaForm.fecha}T${this.nuevaCitaForm.hora}:00`).toISOString();
+    const notaBase = (this.nuevaCitaForm.notasRecepcion || 'Agendada desde panel').trim();
+    const notasConDuracion = notaBase.includes(`[${duracion} min]`) ? notaBase : `[${duracion} min] ${notaBase}`;
 
     const payloadCita = {
       pacienteId: Number(this.nuevaCitaForm.pacienteId),
@@ -1043,7 +1569,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
       fechaHora: fechaHoraISO,
       motivoConsulta: this.nuevaCitaForm.motivoConsulta.trim(),
       estado: 'Agendada',
-      notasRecepcion: this.nuevaCitaForm.notasRecepcion || 'Agendada desde panel'
+      notasRecepcion: notasConDuracion
     };
 
     if (this.isOffline || !navigator.onLine) {
@@ -1076,27 +1602,39 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
     }
 
     Swal.fire({
-      title: '¿Cancelar esta cita?',
-      text: `Paciente: ${cita.pacienteNombre}`,
-      icon: 'warning',
+      title: 'Cancelar cita',
+      html: `<p style="font-size:0.9rem;color:#475569;margin-bottom:0.5rem;">Paciente: <strong>${cita.pacienteNombre}</strong></p>`,
+      input: 'textarea',
+      inputLabel: 'Motivo / nota de cancelación (obligatorio)',
+      inputPlaceholder: 'Ej. El paciente avisó que no puede asistir, reagendar para el lunes...',
       showCancelButton: true,
       confirmButtonColor: '#d97706',
-      confirmButtonText: 'Sí, cancelar cita'
+      confirmButtonText: 'Confirmar cancelación',
+      cancelButtonText: 'Volver',
+      inputValidator: (value) => {
+        if (!value || !value.trim()) {
+          return 'Escribe una nota o razón de por qué se cancela la cita.';
+        }
+        return null;
+      }
     }).then(r => {
       if (r.isConfirmed) {
-        const payload = {
-          id: cita.id,
-          folio: cita.folio || null,
-          pacienteId: cita.pacienteId,
-          doctorId: cita.doctorId,
-          fechaHora: cita.fechaHora,
-          motivoConsulta: cita.motivoConsulta || null,
-          estado: 'Cancelada',
-          notasRecepcion: cita.notasRecepcion || null
-        };
-        this.http.put(`${this.apiCitas}/${cita.id}`, payload).subscribe({
-          next: () => {
-            Swal.fire({ title: 'Cita Cancelada', icon: 'success', timer: 1200, showConfirmButton: false });
+        const motivo = String(r.value).trim();
+        this.http.put<any>(`${this.apiCitas}/${cita.id}/cancelar`, { motivo }).subscribe({
+          next: (resp) => {
+            cita.estado = 'Cancelada';
+            cita.motivoCancelacion = resp?.motivoCancelacion || motivo;
+            if (this.citaSeleccionada?.id === cita.id) {
+              this.citaSeleccionada = { ...cita };
+            }
+            this.cdr.detectChanges();
+            Swal.fire({
+              title: 'Cita Cancelada',
+              text: 'Se guardó el motivo de cancelación en la base de datos.',
+              icon: 'success',
+              timer: 1400,
+              showConfirmButton: false
+            });
             this.cargarDatosReales();
           },
           error: (err) => Swal.fire('Error', this.extraerMensajeError(err, 'No se pudo cancelar la cita.'), 'error')
@@ -1106,6 +1644,8 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
   }
 
   eliminarCita(id: number) {
+    if (!this.permisos.eliminarCitas && id >= 0) return;
+
     Swal.fire({
       title: '¿Eliminar cita?',
       text: id < 0 ? 'Se eliminará esta cita local pendiente de subir.' : 'Se eliminará permanentemente de la agenda.',
@@ -1125,6 +1665,9 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
 
         this.http.delete(`${this.apiCitas}/${id}`).subscribe({
           next: () => {
+            if (this.citaSeleccionada?.id === id) {
+              this.mostrarModalDetalleCita = false;
+            }
             Swal.fire({ title: 'Cita Eliminada', icon: 'success', timer: 1000, showConfirmButton: false });
             this.cargarDatosReales();
           },
@@ -1151,7 +1694,9 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
       planTerapeutico: '',
       recetaMedicamentos: '',
       estudiosAuxiliares: '',
-      fechaProximaCita: ''
+      fechaProximaCita: '',
+      horaProximaCita: '',
+      duracionProximaCita: 30
     };
   }
 
@@ -1160,6 +1705,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
       this.historialPacienteActual = this.consultasRealizadas.filter(
         c => Number(c.pacienteId) === Number(pacienteId)
       );
+      this.cdr.detectChanges();
       return;
     }
 
@@ -1175,16 +1721,20 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
           c => c.pendienteSync && Number(c.pacienteId) === Number(pacienteId)
         );
         this.historialPacienteActual = [...locales, ...remotas];
+        this.cdr.detectChanges();
       },
       error: () => {
         this.historialPacienteActual = this.consultasRealizadas.filter(
           c => Number(c.pacienteId) === Number(pacienteId)
         );
+        this.cdr.detectChanges();
       }
     });
   }
 
   iniciarConsultaDesdeCita(cita: any) {
+    if (!this.permisos.verConsulta) return;
+
     if (cita.estado === 'Completada') {
       Swal.fire('Cita ya atendida', 'Esta cita ya tiene una nota médica registrada en el historial.', 'info');
       return;
@@ -1196,26 +1746,33 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
 
     const pac = this.directorioPacientes.find(p => Number(p.id) === Number(cita.pacienteId));
     if (pac) {
+      this.mostrarModalDetalleCita = false;
       this.pacienteEnConsulta = { ...pac, citaIdActiva: cita.id };
       this.alergiasOriginalesConsulta = pac.alergias || 'Ninguna';
       this.cargarHistorialPacienteEnConsulta(pac.id);
       this.limpiarSignosVitales(cita.motivoConsulta || cita.motivo || 'Consulta programada');
       this.activeTab = 'consulta';
+      this.cdr.detectChanges();
     } else {
       Swal.fire('Aviso', 'No se encontró el expediente base del paciente.', 'warning');
     }
   }
 
   iniciarConsultaDesdePaciente(pac: any) {
+    if (!this.permisos.verConsulta) return;
+
+    this.mostrarModalExpedientePaciente = false;
     this.pacienteEnConsulta = { ...pac, citaIdActiva: null };
     this.alergiasOriginalesConsulta = pac.alergias || 'Ninguna';
     this.cargarHistorialPacienteEnConsulta(pac.id);
     this.limpiarSignosVitales('Revisión médica general');
     this.activeTab = 'consulta';
+    this.cdr.detectChanges();
   }
 
   terminarConsulta() {
     this.pacienteEnConsulta = null;
+    this.mostrarModalProximaCita = false;
   }
 
   private construirPayloadAlergiasSiCambio(): { pacienteId: number; payload: any } | null {
@@ -1267,6 +1824,23 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
     };
   }
 
+  private construirPayloadProximaCita(offline: boolean) {
+    const durProx = [30, 60, 120].includes(Number(this.signosVitales.duracionProximaCita))
+      ? Number(this.signosVitales.duracionProximaCita)
+      : 30;
+    const horaProx = this.signosVitales.horaProximaCita || '09:00';
+    return {
+      pacienteId: Number(this.pacienteEnConsulta.id),
+      doctorId: Number(this.doctorActual.id || 1),
+      fechaHora: new Date(`${this.signosVitales.fechaProximaCita}T${horaProx}:00`).toISOString(),
+      motivoConsulta: 'Cita de seguimiento: ' + this.signosVitales.diagnostico,
+      estado: 'Agendada',
+      notasRecepcion: offline
+        ? `[${durProx} min] Seguimiento agendado sin conexión`
+        : `[${durProx} min] Seguimiento agendado al finalizar consulta`
+    };
+  }
+
   private guardarConsultaOffline() {
     const citaIdOriginal = this.pacienteEnConsulta.citaIdActiva ?? null;
     const necesitaCitaExpress = !citaIdOriginal;
@@ -1305,15 +1879,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
     this.guardarColasOffline();
 
     if (this.signosVitales.fechaProximaCita) {
-      const proxCita = {
-        pacienteId: Number(this.pacienteEnConsulta.id),
-        doctorId: Number(this.doctorActual.id || 1),
-        fechaHora: new Date(`${this.signosVitales.fechaProximaCita}T09:00:00`).toISOString(),
-        motivoConsulta: 'Cita de seguimiento: ' + this.signosVitales.diagnostico,
-        estado: 'Agendada',
-        notasRecepcion: 'Agendada automáticamente sin conexión'
-      };
-      this.encolarCitaOffline(proxCita, false);
+      this.encolarCitaOffline(this.construirPayloadProximaCita(true), false);
     }
 
     this.combinarCitasConOffline();
@@ -1337,6 +1903,11 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
   guardarConsultaCompleta() {
     if (!this.signosVitales.motivoConsulta || !this.signosVitales.diagnostico || !this.signosVitales.planTerapeutico) {
       Swal.fire('Campos requeridos', 'Motivo de consulta, Diagnóstico y Plan Terapéutico son obligatorios.', 'warning');
+      return;
+    }
+
+    if (this.signosVitales.fechaProximaCita && !this.signosVitales.horaProximaCita) {
+      Swal.fire('Sin horario disponible', 'Elige una hora libre o cambia la fecha de la próxima cita.', 'warning');
       return;
     }
 
@@ -1387,14 +1958,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
     this.http.post(this.apiNotas, payloadNota).subscribe({
       next: () => {
         if (this.signosVitales.fechaProximaCita) {
-          const proxCita = {
-            pacienteId: Number(this.pacienteEnConsulta.id),
-            doctorId: Number(this.doctorActual.id || 1),
-            fechaHora: new Date(`${this.signosVitales.fechaProximaCita}T09:00:00`).toISOString(),
-            motivoConsulta: 'Cita de seguimiento: ' + this.signosVitales.diagnostico,
-            estado: 'Agendada',
-            notasRecepcion: 'Agendada automáticamente al finalizar consulta'
-          };
+          const proxCita = this.construirPayloadProximaCita(false);
           this.http.post(this.apiCitas, proxCita).subscribe({
             next: () => {
               Swal.fire({
@@ -1413,7 +1977,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
               }
               Swal.fire(
                 'Expediente guardado con aviso',
-                `La nota médica se guardó, pero el seguimiento quedó pendiente: ${this.extraerMensajeError(err, 'Conflicto de horario a las 09:00')}`,
+                `La nota médica se guardó, pero el seguimiento quedó pendiente: ${this.extraerMensajeError(err, 'Conflicto de horario')}`,
                 'warning'
               );
               this.finalizarYRecargarTodo();
@@ -1448,6 +2012,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
 
   // --- CRUD INVENTARIO (/api/Insumos) ---
   abrirModalNuevoProducto() {
+    if (!this.permisos.editarInventario) return;
     this.productoEditando = {
       id: 0,
       nombre: '',
@@ -1460,6 +2025,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
   }
 
   abrirModalEditarProducto(item: any) {
+    if (!this.permisos.editarInventario) return;
     this.productoEditando = {
       id: item.id,
       nombre: item.nombre || item.nombreProducto,
@@ -1472,6 +2038,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
   }
 
   guardarProductoManual() {
+    if (!this.permisos.editarInventario) return;
     if (!this.productoEditando.nombre || !this.productoEditando.nombre.trim()) {
       Swal.fire('Atención', 'Ingresa el nombre del insumo médico.', 'warning');
       return;
@@ -1513,6 +2080,8 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
   }
 
   borrarProducto(id: number) {
+    if (!this.permisos.borrarInventario) return;
+
     Swal.fire({
       title: '¿Eliminar insumo?',
       icon: 'warning',
@@ -1557,11 +2126,13 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
 
   // --- CRUD PERSONAL MÉDICO (/api/Usuarios) ---
   abrirModalNuevoPersonal() {
+    if (!this.permisos.verPersonal) return;
     this.personalEditando = this.obtenerPersonalVacio();
     this.mostrarModalPersonal = true;
   }
 
   abrirModalEditarPersonal(user: any) {
+    if (!this.permisos.verPersonal) return;
     this.personalEditando = {
       id: user.id,
       nombre: user.nombre || '',
@@ -1590,6 +2161,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
   }
 
   guardarPersonal() {
+    if (!this.permisos.verPersonal) return;
     const esEdicion = this.personalEditando.id && this.personalEditando.id > 0;
 
     if (!this.personalEditando.nombre || !this.personalEditando.correo) {
@@ -1661,6 +2233,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
   }
 
   suspenderPersonal(user: any) {
+    if (!this.permisos.verPersonal) return;
     Swal.fire({
       title: `¿Suspender a ${user.nombre}?`,
       text: 'No podrá iniciar sesión hasta que sea reactivado.',
@@ -1682,6 +2255,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
   }
 
   activarPersonal(user: any) {
+    if (!this.permisos.verPersonal) return;
     this.http.put<any>(`${this.apiUsuarios}/${user.id}/activar`, {}).subscribe({
       next: (res) => {
         Swal.fire({ title: 'Reactivado', text: res?.mensaje || 'Acceso reactivado.', icon: 'success', timer: 1500, showConfirmButton: false });
@@ -1692,6 +2266,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
   }
 
   eliminarPersonal(user: any) {
+    if (!this.permisos.verPersonal) return;
     if (this.isOffline || !navigator.onLine) {
       Swal.fire('Sin conexión', 'Conéctate a internet para eliminar personal.', 'info');
       return;

@@ -261,6 +261,22 @@ $border: #e2e8f0;
   }
 }
 
+/* LOGOS EN IMAGEN */
+.clinic-logo-img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 0.85rem;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.receta-logo-img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 0.5rem;
+}
+
 /* MAIN CONTENT Y TOOLBAR */
 .main-content {
   flex: 1;
@@ -382,9 +398,14 @@ $border: #e2e8f0;
   cursor: pointer;
   transition: 0.2s;
 
-  &:hover {
+  &:hover:not(:disabled) {
     opacity: 0.9;
     box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
   }
 
   &.w-100 {
@@ -1132,7 +1153,8 @@ $border: #e2e8f0;
       .close-btn {
         background: none;
         border: none;
-        font-size: 1.2rem;
+        font-size: 1.35rem;
+        line-height: 1;
         cursor: pointer;
         color: $text-light;
       }
@@ -1379,6 +1401,7 @@ $border: #e2e8f0;
     justify-content: space-between;
     align-items: flex-end;
     margin-top: 3rem;
+    gap: 1rem;
 
     .footer-left {
       display: flex;
@@ -1488,6 +1511,241 @@ $border: #e2e8f0;
   margin-top: 1rem;
   line-height: 1.5;
   font-size: 1rem;
+}
+
+/* ================= SELECTOR DE DURACIÓN Y CUADRÍCULA DE HORARIOS ================= */
+.duration-selector {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.duration-box {
+  padding: 0.6rem 0.5rem;
+  border-radius: 0.55rem;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &:hover {
+    border-color: #93c5fd;
+    background: #f8fafc;
+  }
+
+  &.active {
+    border-color: #2563eb;
+    background: #eff6ff;
+    color: #1d4ed8;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+  }
+}
+
+.slots-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+
+.slots-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #475569;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    display: inline-block;
+
+    &.free {
+      background: #22c55e;
+    }
+
+    &.busy {
+      background: #ef4444;
+    }
+
+    &.chosen {
+      background: #2563eb;
+    }
+  }
+}
+
+.slots-grid-pro {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+  gap: 0.5rem;
+  max-height: 235px;
+  overflow-y: auto;
+  padding: 0.55rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.65rem;
+}
+
+.slot-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  padding: 0.55rem 0.4rem;
+  border-radius: 0.55rem;
+  border: 1.5px solid #86efac;
+  background: #f0fdf4;
+  color: #166534;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  .slot-time {
+    font-size: 0.84rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .slot-tag {
+    font-size: 0.68rem;
+    font-weight: 600;
+    opacity: 0.9;
+  }
+
+  &:hover:not(:disabled) {
+    border-color: #16a34a;
+    background: #dcfce7;
+    transform: translateY(-1px);
+  }
+
+  &.selected {
+    background: #2563eb;
+    border-color: #1d4ed8;
+    color: #ffffff;
+    box-shadow: 0 0 0 2.5px rgba(37, 99, 235, 0.28);
+
+    .slot-tag {
+      opacity: 1;
+    }
+  }
+
+  &.occupied {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #b91c1c;
+    cursor: not-allowed;
+
+    .slot-time {
+      text-decoration: line-through;
+    }
+  }
+
+  &.past {
+    background: #f1f5f9;
+    border-color: #e2e8f0;
+    color: #94a3b8;
+    cursor: not-allowed;
+  }
+}
+
+.slots-empty {
+  margin: 0.35rem 0 0 0;
+  padding: 0.65rem;
+  background: #fef2f2;
+  border: 1px dashed #fca5a5;
+  border-radius: 0.5rem;
+  color: #b91c1c;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* BOTÓN Y RESUMEN DE PRÓXIMA CITA EN CONSULTA */
+.btn-open-followup {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1.5px solid #93c5fd;
+  padding: 0.65rem 1.05rem;
+  border-radius: 0.6rem;
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &:hover {
+    background: #dbeafe;
+    border-color: #2563eb;
+  }
+}
+
+.followup-selected-box {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  padding: 0.6rem 0.9rem;
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  border-radius: 0.6rem;
+
+  small {
+    display: block;
+    font-size: 0.74rem;
+    color: #15803d;
+    font-weight: 700;
+  }
+
+  strong {
+    font-size: 0.88rem;
+    color: #0f172a;
+  }
+
+  .followup-actions {
+    display: flex;
+    gap: 0.35rem;
+  }
+}
+
+.only-print-followup {
+  display: none;
+  font-size: 0.92rem;
+  color: #0f172a;
+}
+
+.mini-schedule-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.6rem;
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+
+  .meta-count {
+    background: #e0e7ff;
+    color: #3730a3;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+  }
 }
 
 /* ================= ESTILOS OFFLINE, COLORES Y MODO LISTA ================= */
@@ -2105,6 +2363,10 @@ $border: #e2e8f0;
     display: none !important;
   }
 
+  .only-print-followup {
+    display: block !important;
+  }
+
   .dashboard-wrapper,
   .main-content,
   .content-area {
@@ -2145,18 +2407,4 @@ $border: #e2e8f0;
   .clean-input::placeholder {
     color: transparent !important;
   }
-  .clinic-logo-img {
-  width: 64px;
-  height: 64px;
-  object-fit: cover;
-  border-radius: 0.85rem;
-  border: 2px solid rgba(255, 255, 255, 0.2);
-}
-
-.receta-logo-img {
-  width: 44px;
-  height: 44px;
-  object-fit: cover;
-  border-radius: 0.5rem;
-}
 }
