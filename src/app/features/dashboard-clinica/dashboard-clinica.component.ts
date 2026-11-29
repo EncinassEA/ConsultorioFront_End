@@ -33,6 +33,14 @@ interface ConsultaOfflinePendiente {
   };
 }
 
+interface HorarioDiaClinica {
+  dia: number;
+  nombre: string;
+  abierto: boolean;
+  apertura: string;
+  cierre: string;
+}
+
 @Component({
   selector: 'app-dashboard-clinica',
   standalone: true,
@@ -47,8 +55,12 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
     nombre: 'Clínica Medical Staff',
     logo: '🏥',
     direccion: 'Av. Miguel Alemán 153 Sur, Cd. Obregón',
-    telefono: '644 415 3044'
+    telefono: '644 415 3044',
+    horariosJson: ''
   };
+
+  // Horarios semanales reales de la clínica (Lunes a Domingo)
+  horariosClinica: HorarioDiaClinica[] = this.obtenerHorariosPorDefecto();
 
   // Estadísticas del servidor (/api/Admin/estadisticas)
   estadisticasAdmin = {
@@ -78,6 +90,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
     '#475569'  // Gris pizarra
   ];
   doctorFiltroAgenda: number = 0; // 0 = Todos los médicos
+  verTodasCitasConsulta: boolean = false;
   private filtroDoctorInicializado: boolean = false;
 
   // Usuario/Médico autenticado dinámicamente desde la BD
@@ -197,10 +210,6 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
   consultasDeHoy: number = 0;
   inventarioCritico: number = 0;
 
-  // Horario laboral para bloques de 30 min / 1 hora / 2 horas
-  private readonly HORA_APERTURA_MIN = 8 * 60;  // 08:00 AM
-  private readonly HORA_CIERRE_MIN = 19 * 60;   // 07:00 PM
-
   // ================= PWA / MODO OFFLINE =================
   private readonly KEY_CACHE = 'cache_dashboard_medical_staff';
   private readonly KEY_COLA_CITAS = 'cola_offline_citas_ms';
@@ -264,6 +273,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
     if (configGuardada) {
       try {
         this.configClinica = { ...this.configClinica, ...JSON.parse(configGuardada) };
+        this.horariosClinica = this.parsearHorariosClinica(this.configClinica.horariosJson);
       } catch {
         localStorage.removeItem('config_clinica_medical_staff');
       }
@@ -630,7 +640,67 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
     return this.isOffline || !navigator.onLine || err?.status === 0;
   }
 
-  // ================= HORARIOS DISPONIBLES (08:00 A 19:00 — 30 MIN / 1 H / 2 H) =================
+  // ================= HORARIOS DINÁMICOS DE LA CLÍNICA Y DISPONIBILIDAD =================
+  obtenerHorariosPorDefecto(): HorarioDiaClinica[] {
+    return [
+      { dia: 1, nombre: 'Lunes',     abierto: true,  apertura: '08:00', cierre: '19:00' },
+      { dia: 2, nombre: 'Martes',    abierto: true,  apertura: '08:00', cierre: '19:00' },
+      { dia: 3, nombre: 'Miércoles', abierto: true,  apertura: '08:00', cierre: '19:00' },
+      { dia: 4, nombre: 'Jueves',    abierto: true,  apertura: '08:00', cierre: '19:00' },
+      { dia: 5, nombre: 'Viernes',   abierto: true,  apertura: '08:00', cierre: '19:00' },
+      { dia: 6, nombre: 'Sábado',    abierto: true,  apertura: '09:00', cierre: '14:00' },
+      { dia: 0, nombre: 'Domingo',   abierto: false, apertura: '09:00', cierre: '14:00' }
+    ];
+  }
+
+  parsearHorariosClinica(json: string | null | undefined): HorarioDiaClinica[] {
+    const base = this.obtenerHorariosPorDefecto();
+    if (!json) return base;
+    try {
+      const parsed = JSON.parse(json);
+      if (!Array.isArray(parsed) || parsed.length !== 7) return base;
+      return base.map(def => {
+        const encontrado = parsed.find((x: any) => Number(x.dia) === def.dia);
+        return encontrado
+          ? {
+              dia: def.dia,
+              nombre: def.nombre,
+              abierto: Boolean(encontrado.abierto),
+              apertura: encontrado.apertura || def.apertura,
+              cierre: encontrado.cierre || def.cierre
+            }
+          : def;
+      });
+    } catch {
+      return base;
+    }
+  }
+
+  private horaTextoAMinutos(hhmm: string): number {
+    if (!hhmm || !hhmm.includes(':')) return 0;
+    const [h, m] = hhmm.split(':').map(Number);
+    return (isNaN(h) ? 0 : h) * 60 + (isNaN(m) ? 0 : m);
+  }
+
+  obtenerHorarioDeFecha(fechaISO: string | null | undefined): HorarioDiaClinica | null {
+    if (!fechaISO || !fechaISO.includes('-')) return null;
+    const [y, m, d] = fechaISO.substring(0, 10).split('-').map(Number);
+    if (isNaN(y) || isNaN(m) || isNaN(d)) return null;
+    const diaSemana = new Date(y, m - 1, d).getDay();
+    return this.horariosClinica.find(h => h.dia === diaSemana) || null;
+  }
+
+  esDiaCerrado(fechaISO: string | null | undefined): boolean {
+    const h = this.obtenerHorarioDeFecha(fechaISO);
+    return !h || !h.abierto;
+  }
+
+  etiquetaHorarioFecha(fechaISO: string | null | undefined): string {
+    const h = this.obtenerHorarioDeFecha(fechaISO);
+    if (!h || !h.abierto) return 'Cerrado';
+    return `${this.formatearHora24A12(h.apertura)} – ${this.formatearHora24A12(h.cierre)}`;
+  }
+
   private formatearHora12(totalMin: number): string {
     const h = Math.floor(totalMin / 60);
     const m = totalMin % 60;
@@ -672,6 +742,13 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
   }[] {
     if (!fechaISO || !doctorId) return [];
 
+    const horarioDia = this.obtenerHorarioDeFecha(fechaISO);
+    if (!horarioDia || !horarioDia.abierto) return [];
+
+    const inicioMin = this.horaTextoAMinutos(horarioDia.apertura);
+    const finMin = this.horaTextoAMinutos(horarioDia.cierre);
+    if (finMin <= inicioMin) return [];
+
     const duracion = [30, 60, 120].includes(Number(duracionMin)) ? Number(duracionMin) : 30;
     const hoyISO = this.obtenerFechaLocalISO(new Date());
     const ahora = new Date();
@@ -704,7 +781,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
       pacienteOcupante: string;
     }[] = [];
 
-    for (let m = this.HORA_APERTURA_MIN; m + duracion <= this.HORA_CIERRE_MIN; m += duracion) {
+    for (let m = inicioMin; m + duracion <= finMin; m += duracion) {
       const finSlot = m + duracion;
       const pasado = fechaISO < hoyISO || (fechaISO === hoyISO && m <= minutosAhora);
       const citaEmpalmada = citasDoctorDia.find(c => m < c.fin && finSlot > c.inicio);
@@ -767,11 +844,15 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
   }
 
   abrirModalProximaCita() {
-    const manana = new Date();
-    manana.setDate(manana.getDate() + 1);
+    const siguienteAbierto = new Date();
+    siguienteAbierto.setDate(siguienteAbierto.getDate() + 1);
+    for (let i = 0; i < 7; i++) {
+      if (!this.esDiaCerrado(this.obtenerFechaLocalISO(siguienteAbierto))) break;
+      siguienteAbierto.setDate(siguienteAbierto.getDate() + 1);
+    }
 
     this.borradorProximaCita = {
-      fecha: this.signosVitales.fechaProximaCita || this.obtenerFechaLocalISO(manana),
+      fecha: this.signosVitales.fechaProximaCita || this.obtenerFechaLocalISO(siguienteAbierto),
       hora: this.signosVitales.horaProximaCita || '',
       duracion: this.signosVitales.duracionProximaCita || 30
     };
@@ -803,6 +884,11 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
   }
 
   confirmarProximaCitaDesdeModal() {
+    if (this.esDiaCerrado(this.borradorProximaCita.fecha)) {
+      Swal.fire('Día cerrado', 'La clínica permanece cerrada esa fecha. Selecciona otro día.', 'warning');
+      return;
+    }
+
     if (!this.borradorProximaCita.fecha || !this.borradorProximaCita.hora) {
       Swal.fire('Elige un horario', 'Selecciona una fecha y una hora disponible antes de confirmar.', 'warning');
       return;
@@ -890,11 +976,12 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
 
   obtenerPersonalVacio() {
     const coloresEnUso = new Set(
-      (this.listaPersonal || []).map(u => (u.colorAgenda || '').toLowerCase())
+      (this.listaPersonal || [])
+        .filter(u => u.estado !== 'Suspendido')
+        .map(u => (u.colorAgenda || '').toLowerCase())
     );
     const colorDisponible = this.paletaColoresAgenda
-      ? (this.paletaColoresAgenda.find(c => !coloresEnUso.has(c.toLowerCase())) ||
-         this.paletaColoresAgenda[(this.listaPersonal?.length || 0) % this.paletaColoresAgenda.length])
+      ? (this.paletaColoresAgenda.find(c => !coloresEnUso.has(c.toLowerCase())) || '')
       : '#2563eb';
 
     return {
@@ -1023,7 +1110,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // 1. Configuración de la Clínica
+    // 1. Configuración y Horarios de la Clínica
     this.http.get<any[]>(this.apiClinicas).subscribe({
       next: (clinicas) => {
         if (clinicas && clinicas.length > 0) {
@@ -1033,9 +1120,12 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
             nombre: c.nombre || 'Clínica Medical Staff',
             logo: c.logo || '🏥',
             direccion: c.direccion || 'Av. Miguel Alemán 153 Sur, Cd. Obregón',
-            telefono: c.telefono || '644 415 3044'
+            telefono: c.telefono || '644 415 3044',
+            horariosJson: c.horariosJson || ''
           };
+          this.horariosClinica = this.parsearHorariosClinica(c.horariosJson);
           localStorage.setItem('config_clinica_medical_staff', JSON.stringify(this.configClinica));
+          this.generarCalendario();
           this.cdr.detectChanges();
         }
       },
@@ -1174,7 +1264,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
     return valor.startsWith('http://') || valor.startsWith('https://') || valor.startsWith('data:image/');
   }
 
-  // ================= PERMISOS POR ROL (OPCIÓN 1) =================
+  // ================= PERMISOS POR ROL =================
   private obtenerRolActual(): string {
     const rolDirecto = (this.doctorActual as any)?.rol || localStorage.getItem('rol_usuario');
     if (rolDirecto) return String(rolDirecto).trim().toLowerCase();
@@ -1200,6 +1290,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
     const esRecepcion = rol === 'recepcionista';
 
     return {
+      esAdmin,
       verClinica: esAdmin,
       verAgenda: esAdmin || esDoctor || esRecepcion,
       verConsulta: esAdmin || esDoctor,
@@ -1213,6 +1304,13 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
       editarInventario: esAdmin || esRecepcion,
       borrarInventario: esAdmin
     };
+  }
+
+  get citasConsultaHoy(): any[] {
+    if (this.permisos.esAdmin && this.verTodasCitasConsulta) {
+      return this.citasDeHoy;
+    }
+    return this.citasDeHoy.filter(c => Number(c.doctorId) === Number(this.doctorActual.id));
   }
 
   aceptarCita(cita: any) {
@@ -1497,7 +1595,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
     });
   }
 
-  // --- CRUD CITAS (CON SOPORTE OFFLINE PWA + 30 MIN / 1 HORA / 2 HORAS) ---
+  // --- CRUD CITAS (CON SOPORTE OFFLINE PWA + HORARIOS DINÁMICOS) ---
   abrirModalAgendarCita() {
     this.nuevaCitaForm = {
       pacienteId: this.directorioPacientes.length ? this.directorioPacientes[0].id : 0,
@@ -1551,6 +1649,11 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
   }
 
   guardarNuevaCita() {
+    if (this.esDiaCerrado(this.nuevaCitaForm.fecha)) {
+      Swal.fire('Día cerrado', 'La clínica permanece cerrada esa fecha. Selecciona otro día.', 'warning');
+      return;
+    }
+
     if (!this.nuevaCitaForm.pacienteId || !this.nuevaCitaForm.fecha || !this.nuevaCitaForm.hora || !this.nuevaCitaForm.motivoConsulta) {
       Swal.fire('Datos incompletos', 'Selecciona paciente, fecha, un horario disponible y motivo de consulta.', 'warning');
       return;
@@ -1744,6 +1847,38 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
       return;
     }
 
+    const esCitaAjena = Number(cita.doctorId) > 0 && Number(cita.doctorId) !== Number(this.doctorActual.id);
+
+    if (esCitaAjena && !this.permisos.esAdmin) {
+      Swal.fire(
+        'Cita de otro especialista',
+        `Esta cita está asignada a ${cita.nombreDoctor || 'otro médico'}. Solo el especialista asignado o un administrador puede atenderla.`,
+        'warning'
+      );
+      return;
+    }
+
+    if (esCitaAjena && this.permisos.esAdmin) {
+      Swal.fire({
+        title: 'Cita asignada a otro médico',
+        text: `Esta cita pertenece a ${cita.nombreDoctor || 'otro especialista'}. ¿Seguro que deseas atenderla tú?`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#2563eb',
+        confirmButtonText: 'Sí, atender yo',
+        cancelButtonText: 'Cancelar'
+      }).then(r => {
+        if (r.isConfirmed) {
+          this.abrirConsultaDeCita(cita);
+        }
+      });
+      return;
+    }
+
+    this.abrirConsultaDeCita(cita);
+  }
+
+  private abrirConsultaDeCita(cita: any) {
     const pac = this.directorioPacientes.find(p => Number(p.id) === Number(cita.pacienteId));
     if (pac) {
       this.mostrarModalDetalleCita = false;
@@ -1906,8 +2041,8 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (this.signosVitales.fechaProximaCita && !this.signosVitales.horaProximaCita) {
-      Swal.fire('Sin horario disponible', 'Elige una hora libre o cambia la fecha de la próxima cita.', 'warning');
+    if (this.signosVitales.fechaProximaCita && (!this.signosVitales.horaProximaCita || this.esDiaCerrado(this.signosVitales.fechaProximaCita))) {
+      Swal.fire('Sin horario disponible', 'Elige una fecha abierta y una hora libre para la próxima cita.', 'warning');
       return;
     }
 
@@ -2152,10 +2287,12 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
   }
 
   colorUsadoPorOtro(color: string): string | null {
+    if (!color) return null;
     const otro = this.listaPersonal.find(
       u =>
         u.id !== this.personalEditando.id &&
-        (u.colorAgenda || '').toLowerCase() === (color || '').toLowerCase()
+        u.estado !== 'Suspendido' &&
+        (u.colorAgenda || '').toLowerCase() === color.toLowerCase()
     );
     return otro ? otro.nombre : null;
   }
@@ -2171,6 +2308,21 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
 
     if (!esEdicion && !this.personalEditando.password) {
       Swal.fire('Contraseña requerida', 'Debes asignar una contraseña para el nuevo usuario.', 'warning');
+      return;
+    }
+
+    if (!this.personalEditando.colorAgenda) {
+      Swal.fire('Color requerido', 'Selecciona un color disponible para la agenda.', 'warning');
+      return;
+    }
+
+    const duenoColor = this.colorUsadoPorOtro(this.personalEditando.colorAgenda);
+    if (duenoColor) {
+      Swal.fire(
+        'Color en uso',
+        `Este color ya está asignado a ${duenoColor}. Elige otro color disponible.`,
+        'warning'
+      );
       return;
     }
 
@@ -2308,7 +2460,7 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
     const diasEnMes = new Date(year, month + 1, 0).getDate();
 
     for (let i = 0; i < primerDia; i++) {
-      this.diasCalendario.push({ numero: '', inactivo: true, citas: [], fechaCompleta: '' });
+      this.diasCalendario.push({ numero: '', inactivo: true, cerrado: false, citas: [], fechaCompleta: '' });
     }
     for (let i = 1; i <= diasEnMes; i++) {
       const fechaStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
@@ -2317,7 +2469,13 @@ export class DashboardClinicaComponent implements OnInit, OnDestroy {
           c.fechaLocalISO === fechaStr &&
           (this.doctorFiltroAgenda === 0 || Number(c.doctorId) === Number(this.doctorFiltroAgenda))
       );
-      this.diasCalendario.push({ numero: i, inactivo: false, citas: citasDelDia, fechaCompleta: fechaStr });
+      this.diasCalendario.push({
+        numero: i,
+        inactivo: false,
+        cerrado: this.esDiaCerrado(fechaStr),
+        citas: citasDelDia,
+        fechaCompleta: fechaStr
+      });
     }
   }
 

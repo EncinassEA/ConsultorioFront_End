@@ -34,7 +34,7 @@
     </div>
   </header>
 
-  <!-- ESTADO DE CARGA / ERROR (SIN DATOS FALSOS) -->
+  <!-- ESTADO DE CARGA / ERROR -->
   <div class="state-box" *ngIf="cargandoPerfil">
     <div class="spinner"></div>
     <p>Cargando perfil de la clínica...</p>
@@ -46,7 +46,7 @@
     <button class="btn-primary" (click)="cargarPerfil()">Reintentar</button>
   </div>
 
-  <!-- LAYOUT DE 2 COLUMNAS (ANCHO COMPLETO) -->
+  <!-- LAYOUT DE 2 COLUMNAS -->
   <div class="perfil-grid" *ngIf="!cargandoPerfil && clinica">
 
     <!-- ================= COLUMNA IZQUIERDA ================= -->
@@ -119,20 +119,33 @@
         </div>
       </div>
 
-      <!-- 2. RESUMEN DE ESPECIALIDADES (ETIQUETAS REALES, SIN ÍCONOS CARICATURESCOS) -->
+      <!-- 2. RESUMEN DE ESPECIALIDADES (EDITABLE PARA ADMIN) -->
       <div class="card mini-esp-card">
         <div class="card-title-row">
-          <h3>Áreas y Especialidades</h3>
-          <span class="count-chip">{{ especialidades.length }}</span>
+          <div style="display: flex; align-items: center; gap: 0.45rem;">
+            <h3>Áreas y Especialidades</h3>
+            <span class="count-chip">{{ especialidades.length }}</span>
+          </div>
+          <button
+            *ngIf="modoEdicion && !limiteAlcanzado"
+            type="button"
+            class="btn-icon-text"
+            (click)="abrirModalNuevaEspecialidad()">
+            + Agregar
+          </button>
         </div>
 
         <div class="spec-chips-list" *ngIf="especialidades.length">
           <span
             class="spec-chip"
             *ngFor="let esp of especialidades"
-            [class.soon]="esp.estado !== 'Activa'">
+            [class.soon]="esp.estado !== 'Activa'"
+            [class.editable]="modoEdicion"
+            [title]="modoEdicion ? 'Clic para editar ' + esp.nombre : esp.nombre"
+            (click)="modoEdicion && abrirModalEditarEspecialidad(esp)">
             <span class="status-dot" [class.active]="esp.estado === 'Activa'"></span>
             {{ esp.nombre }}
+            <small *ngIf="modoEdicion" class="chip-edit-mark">✎</small>
           </span>
         </div>
         <p *ngIf="!especialidades.length" class="muted-empty">
@@ -172,7 +185,7 @@
         </div>
       </div>
 
-      <!-- 4. UBICACIÓN + ESPACIO GOOGLE MAPS API -->
+      <!-- 4. UBICACIÓN + GOOGLE MAPS INTERACTIVO -->
       <div class="card map-card">
         <div class="card-title-row">
           <h3>Ubicación</h3>
@@ -196,27 +209,55 @@
             type="text"
             class="form-input"
             [(ngModel)]="borradorClinica.direccion"
+            (change)="actualizarMapaSeguro(borradorClinica.direccion)"
             placeholder="Calle, número, colonia, Ciudad Obregón...">
           <div class="inline-actions">
-            <button class="btn-outline" (click)="cancelarEdicionesInline()">Cancelar</button>
-            <button class="btn-primary" [disabled]="guardandoInline" (click)="guardarEdicionInline()">
+            <button
+              type="button"
+              class="btn-outline"
+              (click)="actualizarMapaSeguro(borradorClinica.direccion)">
+              Ver en mapa
+            </button>
+            <button
+              type="button"
+              class="btn-outline"
+              (click)="cancelarEdicionesInline(); actualizarMapaSeguro(clinica.direccion)">
+              Cancelar
+            </button>
+            <button
+              type="button"
+              class="btn-primary"
+              [disabled]="guardandoInline"
+              (click)="guardarEdicionInline()">
               {{ guardandoInline ? 'Guardando...' : 'Guardar' }}
             </button>
           </div>
         </div>
 
-        <div class="map-placeholder">
-          <div class="map-pin-badge">📍</div>
-          <strong>Mapa interactivo (Google Maps API)</strong>
-          <small>{{ clinica.direccion || 'Configura la dirección para ubicar tu consultorio' }}</small>
-          <button
-            *ngIf="clinica.direccion"
-            type="button"
-            class="btn-map-link"
-            (click)="abrirEnGoogleMaps()">
-            Abrir dirección en Google Maps ↗
-          </button>
+        <!-- MAPA REAL DE GOOGLE MAPS -->
+        <div class="map-embed-wrapper" *ngIf="mapUrlSeguro">
+          <iframe
+            [src]="mapUrlSeguro"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen>
+          </iframe>
         </div>
+
+        <!-- PLACEHOLDER SOLO SI AÚN NO HAY DIRECCIÓN -->
+        <div class="map-placeholder" *ngIf="!mapUrlSeguro">
+          <div class="map-pin-badge">📍</div>
+          <strong>Sin ubicación configurada</strong>
+          <small>Escribe la dirección de tu consultorio para mostrar el mapa aquí</small>
+        </div>
+
+        <button
+          *ngIf="clinica.direccion"
+          type="button"
+          class="btn-map-full"
+          (click)="abrirEnGoogleMaps()">
+          Abrir ubicación en Google Maps ↗
+        </button>
       </div>
 
     </aside>
@@ -247,7 +288,7 @@
         </div>
       </div>
 
-      <!-- TARJETAS DE ESPECIALIDADES REALES -->
+      <!-- TARJETAS DE ESPECIALIDADES -->
       <div class="especialidades-grid" *ngIf="especialidades.length">
         <div
           class="esp-card"
@@ -302,7 +343,71 @@
         </button>
       </div>
 
-      <!-- EQUIPO MÉDICO REAL DE LA CLÍNICA -->
+      <!-- ================= HORARIOS DE ATENCIÓN (LUNES A DOMINGO) ================= -->
+      <section class="schedule-card">
+        <div class="schedule-card-header">
+          <div>
+            <h3>Horarios de Atención</h3>
+            <span class="open-status-badge" [class.open]="estadoActualClinica.abierta" [class.closed]="!estadoActualClinica.abierta">
+              <i class="status-dot"></i>
+              {{ estadoActualClinica.texto }}
+            </span>
+          </div>
+
+          <button
+            *ngIf="modoEdicion && !editandoHorarios"
+            type="button"
+            class="btn-edit-schedule"
+            (click)="editandoHorarios = true">
+            Editar horarios
+          </button>
+        </div>
+
+        <!-- MODO LECTURA -->
+        <div class="schedule-table" *ngIf="!editandoHorarios">
+          <div class="schedule-day-row" *ngFor="let h of horariosClinica" [class.day-closed]="!h.abierto">
+            <span class="day-name">{{ h.nombre }}</span>
+            <span class="day-hours" *ngIf="h.abierto">
+              {{ formatearHoraTexto12(h.apertura) }} – {{ formatearHoraTexto12(h.cierre) }}
+            </span>
+            <span class="day-closed-tag" *ngIf="!h.abierto">Cerrado</span>
+          </div>
+        </div>
+
+        <!-- MODO EDICIÓN (ADMIN) -->
+        <div class="schedule-editor" *ngIf="editandoHorarios">
+          <div class="schedule-edit-row" *ngFor="let h of horariosClinica">
+            <span class="day-name">{{ h.nombre }}</span>
+
+            <button
+              type="button"
+              class="toggle-day-btn"
+              [class.is-open]="h.abierto"
+              (click)="h.abierto = !h.abierto">
+              {{ h.abierto ? 'Abierto' : 'Cerrado' }}
+            </button>
+
+            <div class="time-inputs" *ngIf="h.abierto">
+              <input type="time" [(ngModel)]="h.apertura">
+              <span>a</span>
+              <input type="time" [(ngModel)]="h.cierre">
+            </div>
+
+            <span class="closed-hint" *ngIf="!h.abierto">Sin servicio este día</span>
+          </div>
+
+          <div class="schedule-edit-actions">
+            <button type="button" class="btn-cancel-schedule" (click)="cancelarEdicionHorarios()">
+              Cancelar
+            </button>
+            <button type="button" class="btn-save-schedule" [disabled]="guardandoHorarios" (click)="guardarHorariosClinica()">
+              {{ guardandoHorarios ? 'Guardando...' : 'Guardar horarios' }}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- EQUIPO MÉDICO -->
       <div class="team-section" *ngIf="doctores.length">
         <div class="team-header">
           <h3>Equipo Médico</h3>
@@ -326,11 +431,11 @@
 
   </div>
 
-  <!-- ================= MODAL: AGENDAR CITA (PACIENTE) ================= -->
+  <!-- ================= MODAL: AGENDAR CITA (PACIENTE CON HORARIOS DINÁMICOS) ================= -->
   <div class="modal-overlay" *ngIf="mostrarModalCita">
-    <div class="modal-content">
+    <div class="modal-content modal-lg">
       <div class="modal-header">
-        <h2>📅 Agendar en {{ especialidadSeleccionada?.nombre }}</h2>
+        <h2>Agendar en {{ especialidadSeleccionada?.nombre }}</h2>
         <button class="close-btn" (click)="mostrarModalCita = false">✖</button>
       </div>
       <div class="modal-body">
@@ -341,7 +446,7 @@
 
         <div class="form-group">
           <label>Especialista / Médico *</label>
-          <select class="form-input" [(ngModel)]="citaForm.doctorId">
+          <select class="form-input" [(ngModel)]="citaForm.doctorId" (change)="alCambiarFechaODoctorPaciente()">
             <option *ngFor="let doc of doctores" [value]="doc.id">
               {{ doc.nombre }} {{ doc.estudios ? '— ' + doc.estudios : '' }}
             </option>
@@ -352,12 +457,73 @@
         <div class="form-row-2">
           <div class="form-group">
             <label>Fecha *</label>
-            <input type="date" class="form-input" [(ngModel)]="citaForm.fecha">
+            <input
+              type="date"
+              class="form-input"
+              [min]="fechaHoyISO"
+              [(ngModel)]="citaForm.fecha"
+              (change)="alCambiarFechaODoctorPaciente()">
           </div>
+
           <div class="form-group">
-            <label>Hora *</label>
-            <input type="time" class="form-input" [(ngModel)]="citaForm.hora">
+            <label>Duración de consulta</label>
+            <div class="duration-selector-2">
+              <button
+                type="button"
+                class="duration-box"
+                [class.active]="citaForm.duracion === 30"
+                (click)="cambiarDuracionPaciente(30)">
+                30 min
+              </button>
+              <button
+                type="button"
+                class="duration-box"
+                [class.active]="citaForm.duracion === 60"
+                (click)="cambiarDuracionPaciente(60)">
+                1 hora
+              </button>
+            </div>
           </div>
+        </div>
+
+        <div class="form-group">
+          <div class="slots-header-row">
+            <label style="margin: 0;">Horarios ({{ etiquetaHorarioFechaPaciente(citaForm.fecha) }}) *</label>
+            <div class="slots-legend" *ngIf="!esDiaCerradoClinica(citaForm.fecha)">
+              <span><i class="dot free"></i>Disponible</span>
+              <span><i class="dot busy"></i>Ocupado</span>
+              <span><i class="dot chosen"></i>Seleccionado</span>
+            </div>
+          </div>
+
+          <p *ngIf="cargandoHorarios" style="font-size: 0.85rem; color: #64748b; margin: 0.35rem 0;">
+            Consultando agenda...
+          </p>
+
+          <p *ngIf="!cargandoHorarios && esDiaCerradoClinica(citaForm.fecha)" class="slots-empty">
+            La clínica permanece cerrada este día. Selecciona otra fecha.
+          </p>
+
+          <div class="slots-grid-pro" *ngIf="!cargandoHorarios && !esDiaCerradoClinica(citaForm.fecha) && horariosDisponiblesPaciente.length">
+            <button
+              type="button"
+              class="slot-card"
+              *ngFor="let slot of horariosDisponiblesPaciente"
+              [class.selected]="citaForm.hora === slot.valor && !slot.ocupado && !slot.pasado"
+              [class.occupied]="slot.ocupado"
+              [class.past]="slot.pasado && !slot.ocupado"
+              [disabled]="slot.ocupado || slot.pasado"
+              (click)="citaForm.hora = slot.valor">
+              <span class="slot-time">{{ slot.etiqueta }}</span>
+              <span class="slot-tag">
+                {{ slot.ocupado ? 'Ocupado' : slot.pasado ? 'Pasada' : (citaForm.hora === slot.valor ? 'Elegido' : 'Disponible') }}
+              </span>
+            </button>
+          </div>
+
+          <p *ngIf="!cargandoHorarios && !esDiaCerradoClinica(citaForm.fecha) && !tieneHorariosLibresPaciente" class="slots-empty" style="margin-top: 0.6rem;">
+            Sin horarios disponibles este día. Prueba otra fecha.
+          </p>
         </div>
 
         <div class="form-group">
@@ -370,7 +536,10 @@
           <textarea class="form-input" rows="2" [(ngModel)]="citaForm.notasPaciente" placeholder="Síntomas previos o comentarios para recepción..."></textarea>
         </div>
 
-        <button class="btn-primary w-100" [disabled]="enviandoCita || !doctores.length" (click)="confirmarSolicitudCita()">
+        <button
+          class="btn-primary w-100"
+          [disabled]="enviandoCita || !doctores.length || !citaForm.hora || esDiaCerradoClinica(citaForm.fecha)"
+          (click)="confirmarSolicitudCita()">
           {{ enviandoCita ? 'Enviando solicitud...' : 'Confirmar Solicitud de Cita' }}
         </button>
       </div>

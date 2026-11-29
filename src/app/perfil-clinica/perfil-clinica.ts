@@ -3,7 +3,16 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import Swal from 'sweetalert2';
+
+interface HorarioDiaClinica {
+  dia: number;
+  nombre: string;
+  abierto: boolean;
+  apertura: string;
+  cierre: string;
+}
 
 @Component({
   selector: 'app-perfil-clinica',
@@ -25,10 +34,15 @@ export class PerfilClinica implements OnInit {
   nombreUsuario: string = '';
   vistaPreviaPaciente: boolean = false;
 
-  // Datos reales desde Neon (sin valores falsos precargados)
+  // Datos reales desde BD
   clinica: any = null;
   especialidades: any[] = [];
   doctores: any[] = [];
+
+  // Horarios semanales (Lunes a Domingo)
+  horariosClinica: HorarioDiaClinica[] = this.obtenerHorariosPorDefecto();
+  editandoHorarios: boolean = false;
+  guardandoHorarios: boolean = false;
 
   // Estados de edición directa (inline) para Admin
   editandoIdentidad: boolean = false;
@@ -36,6 +50,9 @@ export class PerfilClinica implements OnInit {
   editandoUbicacion: boolean = false;
   guardandoInline: boolean = false;
   borradorClinica: any = {};
+
+  // Mapa incrustado de Google Maps
+  mapUrlSeguro: SafeResourceUrl | null = null;
 
   // Drag & Drop de logo (PNG / JPG)
   arrastrandoLogo: boolean = false;
@@ -47,7 +64,7 @@ export class PerfilClinica implements OnInit {
   guardandoClinica: boolean = false;
   clinicaForm: any = {};
 
-  // Modal de Especialidad (sin selector de emojis)
+  // Modal de Especialidad
   mostrarModalEspecialidad: boolean = false;
   guardandoEspecialidad: boolean = false;
   especialidadForm: any = {
@@ -58,14 +75,18 @@ export class PerfilClinica implements OnInit {
     estado: 'Activa'
   };
 
-  // Modal de Agendar Cita (Paciente — listo para el siguiente paso)
+  // Modal de Agendar Cita (Paciente con horarios dinámicos)
   mostrarModalCita: boolean = false;
   enviandoCita: boolean = false;
+  cargandoHorarios: boolean = false;
+  citasOcupadasDia: any[] = [];
   especialidadSeleccionada: any = null;
+  fechaHoyISO: string = this.obtenerFechaHoyISO();
   citaForm: any = {
     doctorId: 0,
     fecha: this.obtenerFechaHoyISO(),
-    hora: '10:00',
+    hora: '',
+    duracion: 30,
     motivoConsulta: '',
     notasPaciente: ''
   };
@@ -97,7 +118,8 @@ export class PerfilClinica implements OnInit {
     private http: HttpClient,
     private route: ActivatedRoute,
     private router: Router,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private sanitizer: DomSanitizer
   ) {}
 
   get modoEdicion(): boolean {
@@ -202,7 +224,8 @@ export class PerfilClinica implements OnInit {
         nombre: this.clinica.nombre,
         logo: this.clinica.logo,
         direccion: this.clinica.direccion,
-        telefono: this.clinica.telefono
+        telefono: this.clinica.telefono,
+        horariosJson: this.clinica.horariosJson || ''
       })
     );
   }
@@ -217,6 +240,8 @@ export class PerfilClinica implements OnInit {
         this.clinica = res?.clinica || null;
         this.especialidades = Array.isArray(res?.especialidades) ? res.especialidades : [];
         this.doctores = Array.isArray(res?.doctores) ? res.doctores : [];
+        this.horariosClinica = this.parsearHorariosClinica(this.clinica?.horariosJson);
+        this.actualizarMapaSeguro(this.clinica?.direccion);
         this.cargandoPerfil = false;
         if (this.esAdmin) this.sincronizarConfigLocal();
         this.cdr.detectChanges();
@@ -238,7 +263,130 @@ export class PerfilClinica implements OnInit {
     this.vistaPreviaPaciente = !this.vistaPreviaPaciente;
     if (this.vistaPreviaPaciente) {
       this.cancelarEdicionesInline();
+      this.editandoHorarios = false;
     }
+  }
+
+  // ================= HORARIOS DE ATENCIÓN (LUNES A DOMINGO) =================
+  obtenerHorariosPorDefecto(): HorarioDiaClinica[] {
+    return [
+      { dia: 1, nombre: 'Lunes',     abierto: true,  apertura: '08:00', cierre: '19:00' },
+      { dia: 2, nombre: 'Martes',    abierto: true,  apertura: '08:00', cierre: '19:00' },
+      { dia: 3, nombre: 'Miércoles', abierto: true,  apertura: '08:00', cierre: '19:00' },
+      { dia: 4, nombre: 'Jueves',    abierto: true,  apertura: '08:00', cierre: '19:00' },
+      { dia: 5, nombre: 'Viernes',   abierto: true,  apertura: '08:00', cierre: '19:00' },
+      { dia: 6, nombre: 'Sábado',    abierto: true,  apertura: '09:00', cierre: '14:00' },
+      { dia: 0, nombre: 'Domingo',   abierto: false, apertura: '09:00', cierre: '14:00' }
+    ];
+  }
+
+  parsearHorariosClinica(json: string | null | undefined): HorarioDiaClinica[] {
+    const base = this.obtenerHorariosPorDefecto();
+    if (!json) return base;
+    try {
+      const parsed = JSON.parse(json);
+      if (!Array.isArray(parsed) || parsed.length !== 7) return base;
+      return base.map(def => {
+        const encontrado = parsed.find((x: any) => Number(x.dia) === def.dia);
+        return encontrado
+          ? {
+              dia: def.dia,
+              nombre: def.nombre,
+              abierto: Boolean(encontrado.abierto),
+              apertura: encontrado.apertura || def.apertura,
+              cierre: encontrado.cierre || def.cierre
+            }
+          : def;
+      });
+    } catch {
+      return base;
+    }
+  }
+
+  private horaTextoAMinutos(hhmm: string): number {
+    if (!hhmm || !hhmm.includes(':')) return 0;
+    const [h, m] = hhmm.split(':').map(Number);
+    return (isNaN(h) ? 0 : h) * 60 + (isNaN(m) ? 0 : m);
+  }
+
+  formatearHoraTexto12(hhmm: string): string {
+    const total = this.horaTextoAMinutos(hhmm);
+    const h = Math.floor(total / 60);
+    const m = total % 60;
+    const sufijo = h >= 12 ? 'PM' : 'AM';
+    return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${sufijo}`;
+  }
+
+  obtenerHorarioDeFecha(fechaISO: string | null | undefined): HorarioDiaClinica | null {
+    if (!fechaISO || !fechaISO.includes('-')) return null;
+    const [y, m, d] = fechaISO.substring(0, 10).split('-').map(Number);
+    if (isNaN(y) || isNaN(m) || isNaN(d)) return null;
+    const diaSemana = new Date(y, m - 1, d).getDay();
+    return this.horariosClinica.find(h => h.dia === diaSemana) || null;
+  }
+
+  esDiaCerradoClinica(fechaISO: string | null | undefined): boolean {
+    const h = this.obtenerHorarioDeFecha(fechaISO);
+    return !h || !h.abierto;
+  }
+
+  etiquetaHorarioFechaPaciente(fechaISO: string | null | undefined): string {
+    const h = this.obtenerHorarioDeFecha(fechaISO);
+    if (!h || !h.abierto) return 'Cerrado';
+    return `${this.formatearHoraTexto12(h.apertura)} – ${this.formatearHoraTexto12(h.cierre)}`;
+  }
+
+  get estadoActualClinica(): { abierta: boolean; texto: string } {
+    const ahora = new Date();
+    const horarioHoy = this.horariosClinica.find(h => h.dia === ahora.getDay());
+    if (!horarioHoy || !horarioHoy.abierto) {
+      return { abierta: false, texto: 'Cerrado hoy' };
+    }
+    const minAhora = ahora.getHours() * 60 + ahora.getMinutes();
+    const minIni = this.horaTextoAMinutos(horarioHoy.apertura);
+    const minFin = this.horaTextoAMinutos(horarioHoy.cierre);
+    if (minAhora >= minIni && minAhora < minFin) {
+      return { abierta: true, texto: `Abierto ahora · Cierra a las ${this.formatearHoraTexto12(horarioHoy.cierre)}` };
+    }
+    return {
+      abierta: false,
+      texto: `Cerrado · Hoy ${this.formatearHoraTexto12(horarioHoy.apertura)} – ${this.formatearHoraTexto12(horarioHoy.cierre)}`
+    };
+  }
+
+  cancelarEdicionHorarios() {
+    this.editandoHorarios = false;
+    this.horariosClinica = this.parsearHorariosClinica(this.clinica?.horariosJson);
+  }
+
+  guardarHorariosClinica() {
+    for (const h of this.horariosClinica) {
+      if (h.abierto && this.horaTextoAMinutos(h.cierre) <= this.horaTextoAMinutos(h.apertura)) {
+        Swal.fire('Horario inválido', `En ${h.nombre}, la hora de cierre debe ser mayor a la hora de apertura.`, 'warning');
+        return;
+      }
+    }
+
+    const cid = Number(this.clinica?.id || this.clinicaId);
+    const horariosJson = JSON.stringify(this.horariosClinica);
+    this.guardandoHorarios = true;
+    this.cdr.detectChanges();
+
+    this.http.put(`${this.apiBase}/Clinicas/${cid}/horarios`, { horariosJson }).subscribe({
+      next: () => {
+        this.guardandoHorarios = false;
+        this.editandoHorarios = false;
+        if (this.clinica) this.clinica.horariosJson = horariosJson;
+        this.sincronizarConfigLocal();
+        this.cdr.detectChanges();
+        Swal.fire({ title: 'Horarios guardados', icon: 'success', timer: 1400, showConfirmButton: false });
+      },
+      error: (err) => {
+        this.guardandoHorarios = false;
+        this.cdr.detectChanges();
+        Swal.fire('Error', this.extraerError(err, 'No se pudieron guardar los horarios de atención.'), 'error');
+      }
+    });
   }
 
   // ================= SUBIDA DE LOGO (DRAG & DROP PNG / JPG) =================
@@ -298,7 +446,6 @@ export class PerfilClinica implements OnInit {
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        // Redimensionar a máximo 420px para guardarlo rápido y ligero en la base de datos
         const maxSide = 420;
         let width = img.width;
         let height = img.height;
@@ -406,6 +553,7 @@ export class PerfilClinica implements OnInit {
         this.clinica = actualizada || payload;
         this.guardandoInline = false;
         this.cancelarEdicionesInline();
+        this.actualizarMapaSeguro(this.clinica?.direccion);
         this.sincronizarConfigLocal();
         this.cdr.detectChanges();
         Swal.fire({ title: 'Cambios guardados', icon: 'success', timer: 1200, showConfirmButton: false });
@@ -416,6 +564,17 @@ export class PerfilClinica implements OnInit {
         Swal.fire('Error', this.extraerError(err, 'No se pudieron guardar los cambios.'), 'error');
       }
     });
+  }
+
+  // ================= GOOGLE MAPS INCRUSTADO =================
+  actualizarMapaSeguro(direccion?: string | null) {
+    const dir = (direccion ?? this.clinica?.direccion ?? '').trim();
+    if (!dir) {
+      this.mapUrlSeguro = null;
+      return;
+    }
+    const url = `https://maps.google.com/maps?q=${encodeURIComponent(dir)}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
+    this.mapUrlSeguro = this.sanitizer.bypassSecurityTrustResourceUrl(url);
   }
 
   abrirEnGoogleMaps() {
@@ -456,6 +615,7 @@ export class PerfilClinica implements OnInit {
         this.clinica = actualizada || payload;
         this.guardandoClinica = false;
         this.mostrarModalClinica = false;
+        this.actualizarMapaSeguro(this.clinica?.direccion);
         this.sincronizarConfigLocal();
         this.cdr.detectChanges();
         Swal.fire({ title: 'Perfil actualizado', icon: 'success', timer: 1400, showConfirmButton: false });
@@ -554,7 +714,7 @@ export class PerfilClinica implements OnInit {
     });
   }
 
-  // ================= AGENDAR CITA REAL (PACIENTE) =================
+  // ================= AGENDAR CITA REAL (PACIENTE CON HORARIOS DINÁMICOS) =================
   solicitarCita(esp: any) {
     if (esp.estado !== 'Activa') return;
 
@@ -574,15 +734,113 @@ export class PerfilClinica implements OnInit {
       return;
     }
 
+    const fechaInicial = new Date();
+    for (let i = 0; i < 7; i++) {
+      const y = fechaInicial.getFullYear();
+      const m = String(fechaInicial.getMonth() + 1).padStart(2, '0');
+      const d = String(fechaInicial.getDate()).padStart(2, '0');
+      if (!this.esDiaCerradoClinica(`${y}-${m}-${d}`)) break;
+      fechaInicial.setDate(fechaInicial.getDate() + 1);
+    }
+
+    const fechaISO = `${fechaInicial.getFullYear()}-${String(fechaInicial.getMonth() + 1).padStart(2, '0')}-${String(fechaInicial.getDate()).padStart(2, '0')}`;
+
     this.especialidadSeleccionada = esp;
     this.citaForm = {
       doctorId: this.doctores.length > 0 ? this.doctores[0].id : 0,
-      fecha: this.obtenerFechaHoyISO(),
-      hora: '10:00',
+      fecha: fechaISO,
+      hora: '',
+      duracion: 30,
       motivoConsulta: '',
       notasPaciente: ''
     };
     this.mostrarModalCita = true;
+    this.alCambiarFechaODoctorPaciente();
+  }
+
+  alCambiarFechaODoctorPaciente() {
+    this.citasOcupadasDia = [];
+    if (!this.citaForm.doctorId || !this.citaForm.fecha || this.esDiaCerradoClinica(this.citaForm.fecha)) {
+      this.citaForm.hora = '';
+      this.cdr.detectChanges();
+      return;
+    }
+
+    this.cargandoHorarios = true;
+    this.cdr.detectChanges();
+
+    const cid = Number(this.clinica?.id || this.clinicaId);
+    this.http
+      .get<any[]>(`${this.apiBase}/Citas/disponibilidad?clinicaId=${cid}&doctorId=${this.citaForm.doctorId}&fecha=${this.citaForm.fecha}`)
+      .subscribe({
+        next: (ocupadas) => {
+          this.citasOcupadasDia = Array.isArray(ocupadas) ? ocupadas : [];
+          this.cargandoHorarios = false;
+          this.seleccionarPrimerHorarioLibrePaciente();
+          this.cdr.detectChanges();
+        },
+        error: () => {
+          this.citasOcupadasDia = [];
+          this.cargandoHorarios = false;
+          this.seleccionarPrimerHorarioLibrePaciente();
+          this.cdr.detectChanges();
+        }
+      });
+  }
+
+  cambiarDuracionPaciente(duracion: number) {
+    this.citaForm.duracion = duracion;
+    this.seleccionarPrimerHorarioLibrePaciente();
+  }
+
+  seleccionarPrimerHorarioLibrePaciente() {
+    const libre = this.horariosDisponiblesPaciente.find(s => !s.ocupado && !s.pasado);
+    this.citaForm.hora = libre ? libre.valor : '';
+  }
+
+  get horariosDisponiblesPaciente(): { valor: string; etiqueta: string; ocupado: boolean; pasado: boolean }[] {
+    if (!this.citaForm.fecha) return [];
+
+    const horarioDia = this.obtenerHorarioDeFecha(this.citaForm.fecha);
+    if (!horarioDia || !horarioDia.abierto) return [];
+
+    const inicioMin = this.horaTextoAMinutos(horarioDia.apertura);
+    const finMin = this.horaTextoAMinutos(horarioDia.cierre);
+    if (finMin <= inicioMin) return [];
+
+    const duracion = Number(this.citaForm.duracion) === 60 ? 60 : 30;
+    const hoyISO = this.obtenerFechaHoyISO();
+    const ahora = new Date();
+    const minutosAhora = ahora.getHours() * 60 + ahora.getMinutes();
+
+    const ocupadasLocal = this.citasOcupadasDia
+      .map(o => {
+        const dt = new Date(o.fechaHora);
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const d = String(dt.getDate()).padStart(2, '0');
+        const fechaLocal = `${y}-${m}-${d}`;
+        const inicio = dt.getHours() * 60 + dt.getMinutes();
+        return { fechaLocal, inicio, fin: inicio + Number(o.duracionMinutos || 30) };
+      })
+      .filter(o => o.fechaLocal === this.citaForm.fecha);
+
+    const slots: { valor: string; etiqueta: string; ocupado: boolean; pasado: boolean }[] = [];
+    for (let m = inicioMin; m + duracion <= finMin; m += duracion) {
+      const h = Math.floor(m / 60);
+      const min = m % 60;
+      const valor = `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+      const sufijo = h >= 12 ? 'PM' : 'AM';
+      const etiqueta = `${h % 12 || 12}:${String(min).padStart(2, '0')} ${sufijo}`;
+      const pasado = this.citaForm.fecha < hoyISO || (this.citaForm.fecha === hoyISO && m <= minutosAhora);
+      const ocupado = ocupadasLocal.some(c => m < c.fin && (m + duracion) > c.inicio);
+      slots.push({ valor, etiqueta, ocupado, pasado });
+    }
+    return slots;
+  }
+
+  get tieneHorariosLibresPaciente(): boolean {
+    return this.horariosDisponiblesPaciente.some(s => !s.ocupado && !s.pasado);
   }
 
   confirmarSolicitudCita() {
@@ -591,23 +849,31 @@ export class PerfilClinica implements OnInit {
       return;
     }
 
+    if (this.esDiaCerradoClinica(this.citaForm.fecha)) {
+      Swal.fire('Día cerrado', 'La clínica permanece cerrada esa fecha. Selecciona otro día.', 'warning');
+      return;
+    }
+
     if (!this.citaForm.doctorId || !this.citaForm.fecha || !this.citaForm.hora || !this.citaForm.motivoConsulta?.trim()) {
-      Swal.fire('Campos incompletos', 'Selecciona médico, fecha, hora y describe tu motivo de consulta.', 'warning');
+      Swal.fire('Campos incompletos', 'Selecciona médico, fecha, un horario disponible y describe tu motivo de consulta.', 'warning');
       return;
     }
 
     this.enviandoCita = true;
     this.cdr.detectChanges();
 
+    const duracion = Number(this.citaForm.duracion) === 60 ? 60 : 30;
     const fechaHoraISO = new Date(`${this.citaForm.fecha}T${this.citaForm.hora}:00`).toISOString();
     const prefijoEsp = this.especialidadSeleccionada?.nombre ? `[${this.especialidadSeleccionada.nombre}] ` : '';
+    const notaExtra = (this.citaForm.notasPaciente || '').trim();
+    const notasConDuracion = notaExtra ? `[${duracion} min] ${notaExtra}` : `[${duracion} min]`;
 
     const payload = {
       clinicaId: Number(this.clinica.id || this.clinicaId),
       doctorId: Number(this.citaForm.doctorId),
       fechaHora: fechaHoraISO,
       motivoConsulta: `${prefijoEsp}${this.citaForm.motivoConsulta.trim()}`,
-      notasPaciente: this.citaForm.notasPaciente?.trim() || null
+      notasPaciente: notasConDuracion
     };
 
     this.http.post<any>(`${this.apiBase}/Citas/solicitar`, payload).subscribe({

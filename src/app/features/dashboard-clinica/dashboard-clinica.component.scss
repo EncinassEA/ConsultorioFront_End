@@ -754,6 +754,28 @@ $border: #e2e8f0;
         box-shadow: inset 0 0 0 2px rgba(37, 99, 235, 0.2);
       }
 
+      .day-cell-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.45rem;
+
+        .day-number {
+          margin-bottom: 0;
+        }
+      }
+
+      &.closed-day {
+        background: #f1f5f9 !important;
+        background-image: repeating-linear-gradient(
+          -45deg,
+          rgba(148, 163, 184, 0.08),
+          rgba(148, 163, 184, 0.08) 6px,
+          transparent 6px,
+          transparent 12px
+        );
+      }
+
       .day-number {
         font-size: 0.9rem;
         color: $text-light;
@@ -802,6 +824,15 @@ $border: #e2e8f0;
       }
     }
   }
+}
+
+.closed-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #b91c1c;
+  background: #fee2e2;
+  padding: 1px 6px;
+  border-radius: 999px;
 }
 
 .agenda-layout {
@@ -1924,7 +1955,7 @@ $border: #e2e8f0;
   }
 }
 
-/* PALETA DE 10 COLORES FIJOS EN PERSONAL */
+/* PALETA DE 10 COLORES FIJOS EN PERSONAL (CON BLOQUEO DE DUPLICADOS) */
 .color-palette-picker {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -1945,7 +1976,7 @@ $border: #e2e8f0;
     justify-content: center;
     transition: transform 0.15s, box-shadow 0.15s;
 
-    &:hover {
+    &:hover:not(:disabled) {
       transform: scale(1.08);
     }
 
@@ -1955,8 +1986,11 @@ $border: #e2e8f0;
       transform: scale(1.08);
     }
 
-    &.in-use:not(.selected) {
-      opacity: 0.45;
+    &.in-use,
+    &:disabled {
+      opacity: 0.32;
+      cursor: not-allowed;
+      transform: none;
     }
   }
 }

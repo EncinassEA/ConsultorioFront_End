@@ -278,6 +278,7 @@
     justify-content: flex-end;
     gap: 0.5rem;
     margin-top: 0.65rem;
+    flex-wrap: wrap;
 
     button {
       padding: 0.45rem 0.9rem;
@@ -302,7 +303,7 @@
   }
 }
 
-/* 2. RESUMEN DE ESPECIALIDADES (ETIQUETAS LIMPIAS) */
+/* 2. RESUMEN DE ESPECIALIDADES (ETIQUETAS EDITABLES) */
 .mini-esp-card {
   .count-chip {
     background: #eff6ff;
@@ -336,6 +337,23 @@
       color: #64748b;
     }
 
+    &.editable {
+      cursor: pointer;
+      transition: all 0.15s ease;
+
+      &:hover {
+        border-color: #2563eb;
+        background: #eff6ff;
+        color: #1d4ed8;
+      }
+    }
+
+    .chip-edit-mark {
+      font-size: 0.72rem;
+      color: #2563eb;
+      margin-left: 0.15rem;
+    }
+
     .status-dot {
       width: 8px;
       height: 8px;
@@ -363,13 +381,29 @@
   font-size: 0.94rem;
 }
 
-/* 4. UBICACIÓN Y MAPA */
+/* 4. UBICACIÓN Y MAPA REAL DE GOOGLE MAPS */
 .map-card {
   .direccion {
     margin: 0 0 0.85rem 0;
     font-size: 0.92rem;
     color: #334155;
     line-height: 1.45;
+  }
+
+  .map-embed-wrapper {
+    width: 100%;
+    height: 230px;
+    border-radius: 0.85rem;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+    background: #e2e8f0;
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
   }
 
   .map-placeholder {
@@ -409,27 +443,29 @@
       font-size: 0.78rem;
       color: #64748b;
     }
+  }
 
-    .btn-map-link {
-      margin-top: 0.6rem;
-      background: #ffffff;
-      border: 1px solid #2563eb;
-      color: #2563eb;
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 0.42rem 0.85rem;
-      border-radius: 0.5rem;
-      cursor: pointer;
+  .btn-map-full {
+    width: 100%;
+    margin-top: 0.75rem;
+    background: #ffffff;
+    border: 1px solid #2563eb;
+    color: #2563eb;
+    font-size: 0.84rem;
+    font-weight: 700;
+    padding: 0.55rem 0.9rem;
+    border-radius: 0.55rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
 
-      &:hover {
-        background: #2563eb;
-        color: #ffffff;
-      }
+    &:hover {
+      background: #2563eb;
+      color: #ffffff;
     }
   }
 }
 
-/* ================= COLUMNA DERECHA (MÁS AMPLIA) ================= */
+/* ================= COLUMNA DERECHA ================= */
 .perfil-main {
   background: #ffffff;
   border-radius: 1.1rem;
@@ -648,6 +684,383 @@
     margin: 0 0 1.25rem 0;
     color: #64748b;
   }
+}
+
+/* ================= HORARIOS DE ATENCIÓN (LUNES A DOMINGO) ================= */
+.schedule-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  padding: 1.5rem;
+  margin-top: 2rem;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+.schedule-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+
+  h3 {
+    margin: 0 0 0.45rem 0;
+    color: #0f172a;
+    font-size: 1.18rem;
+  }
+}
+
+.open-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.28rem 0.72rem;
+  border-radius: 999px;
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  &.open {
+    background: #dcfce7;
+    color: #166534;
+
+    .status-dot {
+      background: #16a34a;
+    }
+  }
+
+  &.closed {
+    background: #fee2e2;
+    color: #b91c1c;
+
+    .status-dot {
+      background: #dc2626;
+    }
+  }
+}
+
+.btn-edit-schedule {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  padding: 0.5rem 0.95rem;
+  border-radius: 0.5rem;
+  font-weight: 700;
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: all 0.15s;
+
+  &:hover {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #2563eb;
+  }
+}
+
+.schedule-table {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.schedule-day-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.62rem 0.9rem;
+  border-radius: 0.55rem;
+  background: #f8fafc;
+  font-size: 0.9rem;
+
+  .day-name {
+    font-weight: 700;
+    color: #1e293b;
+  }
+
+  .day-hours {
+    font-weight: 600;
+    color: #0f766e;
+  }
+
+  .day-closed-tag {
+    background: #fee2e2;
+    color: #b91c1c;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.18rem 0.65rem;
+    border-radius: 999px;
+  }
+
+  &.day-closed {
+    background: #fef2f2;
+  }
+}
+
+.schedule-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.schedule-edit-row {
+  display: grid;
+  grid-template-columns: 105px 95px 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.6rem;
+
+  .day-name {
+    font-weight: 700;
+    color: #1e293b;
+    font-size: 0.88rem;
+  }
+
+  .toggle-day-btn {
+    border: 1.5px solid #fca5a5;
+    background: #fef2f2;
+    color: #b91c1c;
+    padding: 0.35rem 0.6rem;
+    border-radius: 0.45rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+
+    &.is-open {
+      border-color: #86efac;
+      background: #dcfce7;
+      color: #166534;
+    }
+  }
+
+  .time-inputs {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+
+    input[type='time'] {
+      padding: 0.35rem 0.5rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.4rem;
+      font-family: inherit;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    span {
+      font-size: 0.82rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+  }
+
+  .closed-hint {
+    font-size: 0.82rem;
+    color: #94a3b8;
+    font-style: italic;
+  }
+}
+
+.schedule-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+
+  .btn-cancel-schedule {
+    padding: 0.55rem 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #475569;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-save-schedule {
+    padding: 0.55rem 1.2rem;
+    border-radius: 0.5rem;
+    border: none;
+    background: #2563eb;
+    color: #ffffff;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+}
+
+/* ================= CUADRÍCULA DE HORARIOS EN MODAL DE CITA ================= */
+.duration-selector-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+}
+
+.duration-box {
+  padding: 0.68rem 0.5rem;
+  border-radius: 0.55rem;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &:hover {
+    border-color: #93c5fd;
+    background: #f8fafc;
+  }
+
+  &.active {
+    border-color: #2563eb;
+    background: #eff6ff;
+    color: #1d4ed8;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+  }
+}
+
+.slots-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+
+.slots-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #475569;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    display: inline-block;
+
+    &.free {
+      background: #22c55e;
+    }
+
+    &.busy {
+      background: #ef4444;
+    }
+
+    &.chosen {
+      background: #2563eb;
+    }
+  }
+}
+
+.slots-grid-pro {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+  gap: 0.5rem;
+  max-height: 235px;
+  overflow-y: auto;
+  padding: 0.55rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.65rem;
+}
+
+.slot-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  padding: 0.55rem 0.4rem;
+  border-radius: 0.55rem;
+  border: 1.5px solid #86efac;
+  background: #f0fdf4;
+  color: #166534;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  .slot-time {
+    font-size: 0.84rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .slot-tag {
+    font-size: 0.68rem;
+    font-weight: 600;
+    opacity: 0.9;
+  }
+
+  &:hover:not(:disabled) {
+    border-color: #16a34a;
+    background: #dcfce7;
+    transform: translateY(-1px);
+  }
+
+  &.selected {
+    background: #2563eb;
+    border-color: #1d4ed8;
+    color: #ffffff;
+    box-shadow: 0 0 0 2.5px rgba(37, 99, 235, 0.28);
+
+    .slot-tag {
+      opacity: 1;
+    }
+  }
+
+  &.occupied {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #b91c1c;
+    cursor: not-allowed;
+
+    .slot-time {
+      text-decoration: line-through;
+    }
+  }
+
+  &.past {
+    background: #f1f5f9;
+    border-color: #e2e8f0;
+    color: #94a3b8;
+    cursor: not-allowed;
+  }
+}
+
+.slots-empty {
+  margin: 0.35rem 0 0 0;
+  padding: 0.65rem;
+  background: #fef2f2;
+  border: 1px dashed #fca5a5;
+  border-radius: 0.5rem;
+  color: #b91c1c;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: center;
 }
 
 /* EQUIPO MÉDICO REAL */
@@ -1067,5 +1480,16 @@
   .modal-overlay .modal-content .modal-body .form-row-2 {
     grid-template-columns: 1fr;
     gap: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .schedule-edit-row {
+    grid-template-columns: 1fr auto;
+
+    .time-inputs,
+    .closed-hint {
+      grid-column: 1 / -1;
+    }
   }
 }
