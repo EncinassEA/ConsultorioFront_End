@@ -124,7 +124,6 @@
         <div class="input-group flex-1 city-locked hidden-mobile" title="Disponible actualmente en Ciudad Obregón, Sonora">
           <span class="icon">📍</span>
           <span class="city-value">{{ ciudadFija }}</span>
-        
         </div>
 
         <button class="btn-search" (click)="buscarClinica()">Buscar</button>
@@ -428,8 +427,15 @@
               <input type="text" [value]="miPerfilForm.curp" readonly class="readonly-input">
             </div>
             <div class="form-field">
-              <label>Teléfono</label>
-              <input type="text" maxlength="10" [(ngModel)]="miPerfilForm.telefono" placeholder="6441234567">
+              <label>Teléfono (10 dígitos)</label>
+              <input
+                type="tel"
+                inputmode="numeric"
+                maxlength="10"
+                [(ngModel)]="miPerfilForm.telefono"
+                (keydown)="soloNumeros($event)"
+                (input)="limpiarTelefonoPerfil($event)"
+                placeholder="6441234567">
             </div>
           </div>
           <div class="form-row">
@@ -506,7 +512,7 @@
         </button>
       </div>
 
-      <!-- TAB 2: REGISTRO DE PACIENTE -->
+      <!-- TAB 2: REGISTRO DE PACIENTE (VALIDACIONES ESTRICTAS) -->
       <div class="auth-modal-body" *ngIf="modoAuth === 'registro'">
         <div class="form-row">
           <div class="form-field">
@@ -520,12 +526,24 @@
         </div>
         <div class="form-row">
           <div class="form-field">
-            <label>CURP *</label>
-            <input type="text" maxlength="18" [(ngModel)]="registroPaciente.curp" placeholder="PELJ950101HSR...">
+            <label>CURP (18 caracteres) *</label>
+            <input
+              type="text"
+              maxlength="18"
+              class="input-uppercase"
+              [(ngModel)]="registroPaciente.curp"
+              placeholder="PELJ950101HSR...">
           </div>
           <div class="form-field">
-            <label>Teléfono</label>
-            <input type="text" maxlength="10" [(ngModel)]="registroPaciente.telefono" placeholder="6441234567">
+            <label>Teléfono (10 dígitos) *</label>
+            <input
+              type="tel"
+              inputmode="numeric"
+              maxlength="10"
+              [(ngModel)]="registroPaciente.telefono"
+              (keydown)="soloNumeros($event)"
+              (input)="limpiarTelefonoPaciente($event)"
+              placeholder="6441234567">
           </div>
         </div>
         <div class="form-row">
@@ -546,7 +564,7 @@
           <input type="email" [(ngModel)]="registroPaciente.correo" placeholder="paciente@correo.com">
         </div>
         <div class="form-field">
-          <label>Contraseña *</label>
+          <label>Contraseña (mín. 6 caracteres) *</label>
           <div class="password-wrapper">
             <input
               [type]="verPasswordRegistro ? 'text' : 'password'"
@@ -572,7 +590,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL: REGISTRAR NUEVA CLÍNICA + PLAN ================= -->
+  <!-- ================= MODAL: REGISTRAR NUEVA CLÍNICA + PLAN + RFC + LOGO ================= -->
   <div class="auth-modal-overlay" *ngIf="mostrarModalRegistroClinica">
     <div class="auth-modal-box modal-wide">
       <div class="auth-modal-header">
@@ -591,9 +609,55 @@
             </select>
           </div>
           <div class="form-field">
-            <label>Logo (Emoji o URL)</label>
-            <input type="text" [(ngModel)]="registroClinica.logo" placeholder="🏥">
+            <label>RFC de la Clínica (12–13 caracteres) *</label>
+            <input
+              type="text"
+              maxlength="13"
+              class="input-uppercase"
+              [(ngModel)]="registroClinica.rfc"
+              placeholder="Ej. CDS200512AB1">
           </div>
+        </div>
+
+        <!-- SUBIDA DE LOGOTIPO PNG / JPG -->
+        <div class="form-field">
+          <label>Logotipo de la Clínica (PNG o JPG, opcional)</label>
+          <div
+            class="logo-upload-dropzone"
+            [class.dragging]="arrastrandoLogoRegistro"
+            (dragover)="onDragOverLogoRegistro($event)"
+            (dragleave)="onDragLeaveLogoRegistro($event)"
+            (drop)="onDropLogoRegistro($event)"
+            (click)="logoInputRegistro.click()">
+
+            <img
+              *ngIf="esUrlImagen(registroClinica.logo)"
+              [src]="registroClinica.logo"
+              alt="Vista previa del logo"
+              class="logo-upload-preview">
+
+            <div class="logo-upload-text">
+              <strong>
+                {{ subiendoLogoRegistro ? 'Procesando imagen...' : (esUrlImagen(registroClinica.logo) ? 'Cambiar logotipo' : 'Arrastra tu logotipo PNG o JPG aquí') }}
+              </strong>
+              <span>o haz clic para seleccionar desde tu equipo (máx. 5 MB)</span>
+            </div>
+
+            <input
+              #logoInputRegistro
+              type="file"
+              accept="image/png, image/jpeg"
+              hidden
+              (change)="onSelectLogoRegistro($event)">
+          </div>
+
+          <button
+            *ngIf="esUrlImagen(registroClinica.logo)"
+            type="button"
+            class="btn-remove-logo"
+            (click)="quitarLogoRegistro()">
+            Quitar logotipo
+          </button>
         </div>
 
         <div class="form-field">
@@ -607,8 +671,15 @@
             <input type="text" [(ngModel)]="registroClinica.direccion" placeholder="Av. Guerrero 420, Cd. Obregón">
           </div>
           <div class="form-field">
-            <label>Teléfono de la Clínica</label>
-            <input type="text" [(ngModel)]="registroClinica.telefono" placeholder="644 410 2030">
+            <label>Teléfono de la Clínica (10 dígitos) *</label>
+            <input
+              type="tel"
+              inputmode="numeric"
+              maxlength="10"
+              [(ngModel)]="registroClinica.telefono"
+              (keydown)="soloNumeros($event)"
+              (input)="limpiarTelefonoClinica($event)"
+              placeholder="6444102030">
           </div>
         </div>
 
@@ -631,7 +702,7 @@
             <input type="email" [(ngModel)]="registroClinica.correoAdmin" placeholder="admin@tuclinica.com">
           </div>
           <div class="form-field">
-            <label>Contraseña *</label>
+            <label>Contraseña (mín. 6 caracteres) *</label>
             <div class="password-wrapper">
               <input
                 [type]="verPasswordClinica ? 'text' : 'password'"
@@ -651,7 +722,7 @@
           </div>
         </div>
 
-        <button class="btn-primary w-100" [disabled]="cargandoClinica" (click)="registrarClinica()">
+        <button class="btn-primary w-100" [disabled]="cargandoClinica || subiendoLogoRegistro" (click)="registrarClinica()">
           {{ cargandoClinica ? 'Creando clínica y configurando panel...' : 'Crear Clínica y Entrar al Panel' }}
         </button>
       </div>

@@ -47,12 +47,15 @@ export class InicioComponent implements OnInit {
   verPasswordRegistro: boolean = false;
   verPasswordClinica: boolean = false;
 
-  // Modal de Registro de Nueva Clínica (Planes SaaS)
+  // Modal de Registro de Nueva Clínica (Planes SaaS + RFC + Logo PNG/JPG)
   mostrarModalRegistroClinica: boolean = false;
   cargandoClinica: boolean = false;
+  arrastrandoLogoRegistro: boolean = false;
+  subiendoLogoRegistro: boolean = false;
   registroClinica = {
     nombreClinica: '',
-    logo: '🏥',
+    rfc: '',
+    logo: '',
     direccion: '',
     telefono: '',
     descripcion: '',
@@ -62,7 +65,7 @@ export class InicioComponent implements OnInit {
     passwordAdmin: ''
   };
 
-  // ================= PORTAL DEL PACIENTE (MODAL AMBIENTE PROPIO) =================
+  // ================= PORTAL DEL PACIENTE =================
   mostrarPortalPaciente: boolean = false;
   tabPortalPaciente: 'citas' | 'historial' | 'perfil' = 'citas';
   cargandoPortal: boolean = false;
@@ -81,7 +84,7 @@ export class InicioComponent implements OnInit {
     alergias: 'Ninguna'
   };
 
-  // ================= BUSCADOR + SELECTOR INNOVADOR DE ESPECIALIDADES =================
+  // ================= BUSCADOR + SELECTOR DE ESPECIALIDADES =================
   terminoBusqueda: string = '';
   especialidadSeleccionada: string = '';
   iconoEspecialidadSeleccionada: string = '🩺';
@@ -315,7 +318,6 @@ export class InicioComponent implements OnInit {
             this.statsReales.totalClinicas = this.consultorios.length;
           }
 
-          // Si aún no cargaron las especialidades desde estadísticas, las extraemos de las clínicas
           if (!this.especialidadesDisponibles.length) {
             const mapa = new Map<string, { nombre: string; icono: string; totalClinicas: number }>();
             this.consultorios.forEach(cl => {
@@ -348,7 +350,135 @@ export class InicioComponent implements OnInit {
     return valor.startsWith('http://') || valor.startsWith('https://') || valor.startsWith('data:image/');
   }
 
-  // ================= FILTROS Y SELECTOR INNOVADOR =================
+  // ================= SUBIDA DE LOGOTIPO EN REGISTRO DE CLÍNICA =================
+  onDragOverLogoRegistro(event: DragEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.arrastrandoLogoRegistro = true;
+  }
+
+  onDragLeaveLogoRegistro(event: DragEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.arrastrandoLogoRegistro = false;
+  }
+
+  onDropLogoRegistro(event: DragEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.arrastrandoLogoRegistro = false;
+    const archivo = event.dataTransfer?.files?.[0];
+    if (archivo) this.procesarLogoRegistro(archivo);
+  }
+
+  onSelectLogoRegistro(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const archivo = input.files?.[0];
+    if (archivo) this.procesarLogoRegistro(archivo);
+    input.value = '';
+  }
+
+  private procesarLogoRegistro(archivo: File) {
+    const tiposValidos = ['image/png', 'image/jpeg', 'image/jpg'];
+    if (!tiposValidos.includes(archivo.type)) {
+      Swal.fire('Formato no permitido', 'Sube una imagen en formato PNG o JPG.', 'warning');
+      return;
+    }
+
+    if (archivo.size > 5 * 1024 * 1024) {
+      Swal.fire('Imagen muy pesada', 'Selecciona una imagen menor a 5 MB.', 'warning');
+      return;
+    }
+
+    this.subiendoLogoRegistro = true;
+    this.cdr.detectChanges();
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 420;
+        let width = img.width;
+        let height = img.height;
+
+        if (width > maxSide || height > maxSide) {
+          if (width > height) {
+            height = Math.round((height * maxSide) / width);
+            width = maxSide;
+          } else {
+            width = Math.round((width * maxSide) / height);
+            height = maxSide;
+          }
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (ctx) ctx.drawImage(img, 0, 0, width, height);
+
+        const formatoSalida = archivo.type === 'image/png' ? 'image/png' : 'image/jpeg';
+        this.registroClinica.logo = formatoSalida === 'image/png'
+          ? canvas.toDataURL('image/png')
+          : canvas.toDataURL('image/jpeg', 0.86);
+
+        this.subiendoLogoRegistro = false;
+        this.cdr.detectChanges();
+      };
+
+      img.onerror = () => {
+        this.subiendoLogoRegistro = false;
+        this.cdr.detectChanges();
+        Swal.fire('Error', 'No se pudo leer la imagen seleccionada.', 'error');
+      };
+
+      img.src = reader.result as string;
+    };
+
+    reader.readAsDataURL(archivo);
+  }
+
+  quitarLogoRegistro() {
+    this.registroClinica.logo = '';
+  }
+
+  // ================= SOLO NÚMEROS EN TELÉFONOS =================
+  soloNumeros(event: KeyboardEvent) {
+    const teclasPermitidas = ['Backspace', 'Delete', 'Tab', 'ArrowLeft', 'ArrowRight', 'Home', 'End'];
+    if (
+      teclasPermitidas.includes(event.key) ||
+      event.ctrlKey ||
+      event.metaKey
+    ) {
+      return;
+    }
+    if (!/^\d$/.test(event.key)) {
+      event.preventDefault();
+    }
+  }
+
+  limpiarTelefonoPaciente(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const limpio = input.value.replace(/\D/g, '').slice(0, 10);
+    input.value = limpio;
+    this.registroPaciente.telefono = limpio;
+  }
+
+  limpiarTelefonoClinica(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const limpio = input.value.replace(/\D/g, '').slice(0, 10);
+    input.value = limpio;
+    this.registroClinica.telefono = limpio;
+  }
+
+  limpiarTelefonoPerfil(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const limpio = input.value.replace(/\D/g, '').slice(0, 10);
+    input.value = limpio;
+    this.miPerfilForm.telefono = limpio;
+  }
+
+  // ================= FILTROS Y SELECTOR DE ESPECIALIDADES =================
   toggleSelectorEspecialidades(event: Event) {
     event.stopPropagation();
     this.mostrarSelectorEspecialidades = !this.mostrarSelectorEspecialidades;
@@ -436,7 +566,8 @@ export class InicioComponent implements OnInit {
     this.verPasswordClinica = false;
     this.registroClinica = {
       nombreClinica: '',
-      logo: '🏥',
+      rfc: '',
+      logo: '',
       direccion: '',
       telefono: '',
       descripcion: '',
@@ -463,7 +594,7 @@ export class InicioComponent implements OnInit {
     this.mostrarPortalPaciente = false;
   }
 
-  // ================= PORTAL DEL PACIENTE (MIS CITAS / HISTORIAL / MI PERFIL) =================
+  // ================= PORTAL DEL PACIENTE =================
   abrirPortalPaciente(tab: 'citas' | 'historial' | 'perfil') {
     this.tabPortalPaciente = tab;
     this.mostrarPortalPaciente = true;
@@ -539,6 +670,12 @@ export class InicioComponent implements OnInit {
       return;
     }
 
+    const tel = (this.miPerfilForm.telefono || '').replace(/\D/g, '');
+    if (tel && tel.length !== 10) {
+      Swal.fire('Teléfono inválido', 'El teléfono debe tener exactamente 10 dígitos.', 'warning');
+      return;
+    }
+
     this.guardandoPerfil = true;
     this.cdr.detectChanges();
 
@@ -547,7 +684,7 @@ export class InicioComponent implements OnInit {
       apellidos: this.miPerfilForm.apellidos.trim(),
       sexo: this.miPerfilForm.sexo,
       fechaNacimiento: this.miPerfilForm.fechaNacimiento ? `${this.miPerfilForm.fechaNacimiento}T12:00:00.000Z` : null,
-      telefono: this.miPerfilForm.telefono?.trim() || null,
+      telefono: tel || null,
       direccion: this.miPerfilForm.direccion?.trim() || null,
       contactoEmergencia: this.miPerfilForm.contactoEmergencia?.trim() || null
     };
@@ -581,7 +718,7 @@ export class InicioComponent implements OnInit {
     return err?.error?.title || defecto;
   }
 
-  // --- LOGIN UNIFICADO (PERSONAL Y PACIENTES) ---
+  // --- LOGIN UNIFICADO ---
   iniciarSesion() {
     const correoLimpio = this.credenciales.correo.trim().toLowerCase();
     if (!correoLimpio || !this.credenciales.password) {
@@ -630,17 +767,35 @@ export class InicioComponent implements OnInit {
     });
   }
 
-  // --- REGISTRO DE PACIENTE ---
+  // --- REGISTRO DE PACIENTE (VALIDACIONES ESTRICTAS) ---
   registrarPaciente() {
     const r = this.registroPaciente;
-    if (!r.nombre.trim() || !r.apellidos.trim() || !r.curp.trim() || !r.correo.trim() || !r.password) {
-      Swal.fire('Campos obligatorios', 'Nombre, Apellidos, CURP, Correo y Contraseña son requeridos.', 'warning');
+    const curp = (r.curp || '').trim().toUpperCase();
+    const telefono = (r.telefono || '').replace(/\D/g, '');
+    const correo = (r.correo || '').trim().toLowerCase();
+
+    if (!r.nombre.trim() || !r.apellidos.trim()) {
+      Swal.fire('Campos obligatorios', 'Ingresa tu nombre y apellidos.', 'warning');
       return;
     }
 
-    const telefonoLimpio = (r.telefono || '').replace(/[\s-]/g, '');
-    if (telefonoLimpio && !/^\d{10}$/.test(telefonoLimpio)) {
-      Swal.fire('Teléfono inválido', 'Ingresa un número de 10 dígitos.', 'warning');
+    if (!/^[A-Z]{4}\d{6}[HM][A-Z]{5}[A-Z0-9]\d$/.test(curp)) {
+      Swal.fire('CURP inválida', 'La CURP debe tener exactamente 18 caracteres con formato oficial (ej. PELJ950101HSR...).', 'warning');
+      return;
+    }
+
+    if (telefono.length !== 10) {
+      Swal.fire('Teléfono obligatorio', 'Ingresa un número de teléfono válido de 10 dígitos.', 'warning');
+      return;
+    }
+
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)) {
+      Swal.fire('Correo inválido', 'Ingresa un correo electrónico válido.', 'warning');
+      return;
+    }
+
+    if (!r.password || r.password.length < 6) {
+      Swal.fire('Contraseña corta', 'La contraseña debe tener al menos 6 caracteres.', 'warning');
       return;
     }
 
@@ -648,11 +803,11 @@ export class InicioComponent implements OnInit {
     const payload = {
       nombre: r.nombre.trim(),
       apellidos: r.apellidos.trim(),
-      curp: r.curp.trim().toUpperCase(),
+      curp,
       sexo: r.sexo || 'No especificado',
       fechaNacimiento: r.fechaNacimiento ? `${r.fechaNacimiento}T12:00:00.000Z` : null,
-      telefono: telefonoLimpio || null,
-      correo: r.correo.trim().toLowerCase(),
+      telefono,
+      correo,
       password: r.password
     };
 
@@ -684,24 +839,49 @@ export class InicioComponent implements OnInit {
     });
   }
 
-  // --- REGISTRO DE NUEVA CLÍNICA + PLAN ---
+  // --- REGISTRO DE NUEVA CLÍNICA + RFC + TELÉFONO 10 DÍGITOS + LOGO ---
   registrarClinica() {
     const c = this.registroClinica;
-    if (!c.nombreClinica.trim() || !c.nombreAdmin.trim() || !c.correoAdmin.trim() || !c.passwordAdmin) {
-      Swal.fire('Datos incompletos', 'Completa el nombre de tu clínica y los datos del administrador.', 'warning');
+    const rfc = (c.rfc || '').trim().toUpperCase();
+    const telefono = (c.telefono || '').replace(/\D/g, '');
+    const correo = (c.correoAdmin || '').trim().toLowerCase();
+
+    if (!c.nombreClinica.trim() || !c.nombreAdmin.trim()) {
+      Swal.fire('Datos incompletos', 'Completa el nombre de tu clínica y el nombre del director/admin.', 'warning');
+      return;
+    }
+
+    if (!/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/.test(rfc)) {
+      Swal.fire('RFC inválido', 'Ingresa un RFC válido de 12 o 13 caracteres (ej. CDS200512AB1).', 'warning');
+      return;
+    }
+
+    if (telefono.length !== 10) {
+      Swal.fire('Teléfono obligatorio', 'El teléfono de la clínica debe tener exactamente 10 dígitos.', 'warning');
+      return;
+    }
+
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)) {
+      Swal.fire('Correo inválido', 'Ingresa un correo electrónico válido para el administrador.', 'warning');
+      return;
+    }
+
+    if (!c.passwordAdmin || c.passwordAdmin.length < 6) {
+      Swal.fire('Contraseña corta', 'La contraseña debe tener al menos 6 caracteres.', 'warning');
       return;
     }
 
     this.cargandoClinica = true;
     const payload = {
       nombreClinica: c.nombreClinica.trim(),
+      rfc,
       logo: c.logo?.trim() || '🏥',
       direccion: c.direccion?.trim() || null,
-      telefono: c.telefono?.trim() || null,
+      telefono,
       descripcion: c.descripcion?.trim() || null,
       plan: c.plan || 'Basico',
       nombreAdmin: c.nombreAdmin.trim(),
-      correoAdmin: c.correoAdmin.trim().toLowerCase(),
+      correoAdmin: correo,
       passwordAdmin: c.passwordAdmin
     };
 
