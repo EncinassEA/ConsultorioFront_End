@@ -1,0 +1,396 @@
+$surface: #ffffff;
+$text-main: #1e293b;
+$text-light: #64748b;
+$primary: #2563eb;
+$border: #e2e8f0;
+
+* {
+  box-sizing: border-box;
+}
+
+.text-red {
+  color: #dc2626 !important;
+  font-weight: 700;
+}
+
+.text-danger {
+  color: #dc2626 !important;
+}
+
+.input-upper {
+  text-transform: uppercase;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+
+  .search-input {
+    max-width: 450px;
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border: 1px solid $border;
+    border-radius: 0.5rem;
+    outline: none;
+
+    &:focus {
+      border-color: $primary;
+    }
+  }
+
+  .toolbar-right {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+}
+
+.view-toggle {
+  display: flex;
+  background: #e2e8f0;
+  border-radius: 0.5rem;
+  padding: 0.2rem;
+
+  button {
+    border: none;
+    background: transparent;
+    padding: 0.55rem 0.95rem;
+    border-radius: 0.4rem;
+    font-weight: 600;
+    color: $text-light;
+    cursor: pointer;
+
+    &.active {
+      background: white;
+      color: $text-main;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+  }
+}
+
+.pacientes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.5rem;
+}
+
+.paciente-card {
+  background: $surface;
+  border-radius: 1rem;
+  padding: 1.5rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid $border;
+    padding-bottom: 1rem;
+
+    .avatar {
+      width: 50px;
+      height: 50px;
+      background: #e0e7ff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    h4 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    p {
+      margin: 0;
+      color: #059669;
+      font-size: 0.88rem;
+    }
+  }
+
+  .card-body p {
+    margin: 0.45rem 0;
+    color: $text-light;
+    font-size: 0.92rem;
+
+    strong {
+      color: $text-main;
+    }
+  }
+
+  .card-footer-actions {
+    display: flex;
+    gap: 0.45rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+}
+
+.recent-section {
+  background: $surface;
+  border-radius: 1rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 1rem 1.25rem;
+    text-align: left;
+  }
+
+  th {
+    background: #f8fafc;
+    color: $text-light;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    border-bottom: 2px solid $border;
+  }
+
+  td {
+    border-bottom: 1px solid $border;
+    color: $text-main;
+  }
+
+  .empty-row {
+    text-align: center;
+    padding: 2rem;
+    color: $text-light;
+  }
+}
+
+.table-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.btn-primary {
+  background: $primary;
+  color: white;
+  border: none;
+  padding: 0.75rem 1.35rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &.w-100 {
+    width: 100%;
+  }
+
+  &.btn-cons {
+    flex: 1;
+    padding: 0.45rem;
+  }
+
+  &.btn-submit {
+    padding: 0.95rem;
+  }
+}
+
+.btn-outline {
+  border: 1px solid $primary;
+  color: $primary;
+  background: transparent;
+  padding: 0.45rem 0.8rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font-weight: 600;
+
+  &:hover {
+    background: $primary;
+    color: white;
+  }
+
+  &.btn-exp {
+    flex: 1;
+    background: #f0f9ff;
+    color: #0369a1;
+    border-color: #bae6fd;
+
+    &:hover {
+      background: #0369a1;
+      color: white;
+    }
+  }
+
+  &.btn-ic {
+    padding: 0.45rem 0.7rem;
+  }
+
+  &.btn-del {
+    color: #dc2626;
+    border-color: #fca5a5;
+
+    &:hover {
+      background: #dc2626;
+      color: white;
+    }
+  }
+}
+
+.btn-small {
+  padding: 0.4rem 0.75rem;
+  background: #f1f5f9;
+  border: 1px solid $border;
+  border-radius: 0.35rem;
+  cursor: pointer;
+  font-weight: 600;
+
+  &.btn-sky {
+    background: #f0f9ff;
+    color: #0369a1;
+  }
+
+  &.btn-blue {
+    background: #eff6ff;
+    color: $primary;
+  }
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: white;
+  width: 100%;
+  max-width: 620px;
+  max-height: 92vh;
+  overflow-y: auto;
+  border-radius: 1rem;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid $border;
+    background: #f8fafc;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+
+    h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: $text-main;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: $text-light;
+    }
+  }
+
+  .modal-body {
+    padding: 1.5rem;
+  }
+}
+
+.modal-section-title {
+  margin: 0.4rem 0 0.8rem;
+  color: $primary;
+  border-bottom: 1px solid $border;
+  padding-bottom: 4px;
+  font-size: 0.95rem;
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+}
+
+.form-row-3 {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 0.9rem;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+
+  label {
+    display: block;
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: $text-light;
+    margin-bottom: 0.35rem;
+  }
+
+  .label-allergy {
+    color: #dc2626;
+    font-weight: 700;
+  }
+
+  .form-input {
+    width: 100%;
+    padding: 0.72rem 0.85rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.5rem;
+    font-family: inherit;
+    outline: none;
+
+    &:focus {
+      border-color: $primary;
+    }
+  }
+
+  .input-allergy {
+    border-color: #fca5a5;
+    background: #fef2f2;
+  }
+}
+
+@media (max-width: 768px) {
+
+  .toolbar,
+  .toolbar-right {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .search-input,
+  .btn-primary {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .pacientes-grid,
+  .form-row-2,
+  .form-row-3 {
+    grid-template-columns: 1fr;
+  }
+}

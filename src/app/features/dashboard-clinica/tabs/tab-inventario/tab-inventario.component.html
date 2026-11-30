@@ -1,0 +1,111 @@
+<div class="view-inventario fade-in">
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <input type="text" [(ngModel)]="terminoBusqueda" placeholder="Buscar insumo..." class="search-input">
+      <select class="form-input select-sort" [(ngModel)]="criterioOrden">
+        <option value="defecto">Ordenar por...</option>
+        <option value="mayor">Mayor a Menor stock</option>
+        <option value="menor">Menor a Mayor stock</option>
+        <option value="critico">Mostrar Críticos primero</option>
+      </select>
+    </div>
+
+    <div class="toolbar-right">
+      <div class="view-toggle">
+        <button [class.active]="vista === 'tarjetas'" (click)="vista = 'tarjetas'">⊞ Tarjetas</button>
+        <button [class.active]="vista === 'lista'" (click)="vista = 'lista'">☰ Lista</button>
+      </div>
+      <button *ngIf="puedeEditar" class="btn-primary" (click)="abrirModalNuevo()">+ Agregar Insumo</button>
+      <span *ngIf="!puedeEditar" class="readonly-badge">Solo consulta</span>
+    </div>
+  </div>
+
+  <!-- MODO TARJETAS -->
+  <div class="inventory-grid" *ngIf="vista === 'tarjetas'">
+    <div class="inventory-card" *ngFor="let item of inventarioFiltrado" [ngClass]="{'critical': item.estado === 'Crítico'}">
+      <div class="card-head">
+        <h4>{{ item.nombreProducto }}</h4>
+        <span class="icon">💊</span>
+      </div>
+      <div class="card-body">
+        <h2 class="qty">{{ item.cantidad }} <small>{{ item.unidad }}</small></h2>
+        <p class="status" [class.alert]="item.estado === 'Crítico'">Estado: {{ item.estado }}</p>
+        <small *ngIf="item.fechaCaducidad" class="exp-date">Caducidad: {{ item.fechaCaducidad | date:'shortDate' }}</small>
+      </div>
+      <div class="card-actions" *ngIf="puedeEditar || puedeBorrar">
+        <button *ngIf="puedeEditar" class="btn-small" (click)="abrirModalEditar(item)">Editar</button>
+        <button *ngIf="puedeBorrar" class="btn-small text-danger" (click)="borrarProducto(item.id)">Borrar</button>
+      </div>
+    </div>
+    <p *ngIf="!inventarioFiltrado.length" class="empty-msg">No hay insumos registrados en el inventario.</p>
+  </div>
+
+  <!-- MODO LISTA -->
+  <div class="recent-section table-scroll" *ngIf="vista === 'lista'">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Insumo / Medicamento</th>
+          <th>Stock</th>
+          <th>Estado</th>
+          <th>Caducidad</th>
+          <th *ngIf="puedeEditar || puedeBorrar">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of inventarioFiltrado" [class.row-critical]="item.estado === 'Crítico'">
+          <td><strong>{{ item.nombreProducto }}</strong></td>
+          <td><strong>{{ item.cantidad }}</strong> <small class="unit-muted">{{ item.unidad }}</small></td>
+          <td>
+            <span class="status-pill" [ngClass]="item.estado === 'Crítico' ? 'pill-critico' : 'pill-optimo'">
+              {{ item.estado }}
+            </span>
+          </td>
+          <td>{{ item.fechaCaducidad ? (item.fechaCaducidad | date:'shortDate') : 'Sin fecha' }}</td>
+          <td *ngIf="puedeEditar || puedeBorrar">
+            <div class="table-actions">
+              <button *ngIf="puedeEditar" class="btn-small" (click)="abrirModalEditar(item)">Editar</button>
+              <button *ngIf="puedeBorrar" class="btn-small text-danger" (click)="borrarProducto(item.id)">Borrar</button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="!inventarioFiltrado.length">
+          <td colspan="5" class="empty-row">No hay insumos registrados en el inventario.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- MODAL: INVENTARIO -->
+<div class="modal-overlay" *ngIf="mostrarModal && puedeEditar">
+  <div class="modal-content fade-in-fast">
+    <div class="modal-header">
+      <h2>{{ productoEditando.id ? 'Editar Insumo' : 'Agregar al Inventario' }}</h2>
+      <button class="close-btn" (click)="mostrarModal = false">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Nombre del Insumo o Medicamento *</label>
+        <input type="text" class="form-input" [(ngModel)]="productoEditando.nombre" placeholder="Ej: Gasas Estériles / Paracetamol 500mg">
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Cantidad *</label>
+          <input type="number" min="0" class="form-input" [(ngModel)]="productoEditando.cantidad" placeholder="50">
+        </div>
+        <div class="form-group">
+          <label>Unidad de Medida</label>
+          <input type="text" class="form-input" [(ngModel)]="productoEditando.unidadMedida" placeholder="Cajas / Piezas">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Fecha de Caducidad</label>
+        <input type="date" class="form-input" [(ngModel)]="productoEditando.fechaCaducidad">
+      </div>
+      <button class="btn-primary w-100" [disabled]="guardando" (click)="guardarProducto()">
+        {{ guardando ? 'Guardando...' : (productoEditando.id ? 'Actualizar Insumo' : 'Guardar Insumo') }}
+      </button>
+    </div>
+  </div>
+</div>

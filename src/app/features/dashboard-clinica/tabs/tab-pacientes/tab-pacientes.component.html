@@ -1,0 +1,137 @@
+<div class="view-pacientes fade-in">
+  <div class="toolbar">
+    <input
+      type="text"
+      [(ngModel)]="terminoBusqueda"
+      placeholder="Buscar por nombre, apellidos, CURP o teléfono..."
+      class="search-input">
+    <div class="toolbar-right">
+      <div class="view-toggle">
+        <button [class.active]="vista === 'tarjetas'" (click)="vista = 'tarjetas'">⊞ Tarjetas</button>
+        <button [class.active]="vista === 'lista'" (click)="vista = 'lista'">☰ Lista</button>
+      </div>
+      <button class="btn-primary" (click)="abrirModalNuevo()">+ Nuevo Expediente de Paciente</button>
+    </div>
+  </div>
+
+  <!-- MODO TARJETAS -->
+  <div class="pacientes-grid" *ngIf="vista === 'tarjetas'">
+    <div class="paciente-card" *ngFor="let paciente of pacientesFiltrados">
+      <div class="card-header">
+        <div class="avatar">👤</div>
+        <div>
+          <h4>{{ paciente.nombreCompleto }}</h4>
+          <p>CURP: <strong>{{ paciente.curp }}</strong> | Tel: {{ paciente.telefono || 'S/N' }}</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <p><strong>Alergias:</strong> <span [ngClass]="{'text-red': paciente.alergias && paciente.alergias !== 'Ninguna'}">{{ paciente.alergias }}</span></p>
+        <p><strong>Sexo:</strong> {{ paciente.sexo }} | <strong>Edad:</strong> {{ paciente.edad }} años</p>
+        <p><strong>Ant. Heredo-Fam:</strong> {{ paciente.antecedentesHeredoFamiliares || 'Negados' }}</p>
+        <p><strong>Ant. Patológicos:</strong> {{ paciente.antecedentesPatologicos || 'Negados' }}</p>
+        <p><strong>Emergencia:</strong> {{ paciente.contactoEmergencia || 'No especificado' }}</p>
+      </div>
+      <div class="card-footer-actions">
+        <button class="btn-outline btn-exp" (click)="verExpediente.emit(paciente)">Expediente</button>
+        <button *ngIf="puedeConsultar" class="btn-primary btn-cons" (click)="iniciarConsulta.emit(paciente)">Consultar</button>
+        <button class="btn-outline btn-ic" (click)="abrirModalEditar(paciente)">✏️</button>
+        <button *ngIf="puedeEliminar" class="btn-outline btn-ic btn-del" (click)="borrarPaciente(paciente.id)">🗑️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODO LISTA -->
+  <div class="recent-section table-scroll" *ngIf="vista === 'lista'">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Paciente</th>
+          <th>CURP</th>
+          <th>Teléfono</th>
+          <th>Edad / Sexo</th>
+          <th>Alergias</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let paciente of pacientesFiltrados">
+          <td><strong>{{ paciente.nombreCompleto }}</strong></td>
+          <td>{{ paciente.curp }}</td>
+          <td>{{ paciente.telefono || 'S/N' }}</td>
+          <td>{{ paciente.edad }} años · {{ paciente.sexo }}</td>
+          <td><span [ngClass]="{'text-red': paciente.alergias && paciente.alergias !== 'Ninguna'}">{{ paciente.alergias }}</span></td>
+          <td>
+            <div class="table-actions">
+              <button class="btn-small btn-sky" (click)="verExpediente.emit(paciente)">Expediente</button>
+              <button *ngIf="puedeConsultar" class="btn-small btn-blue" (click)="iniciarConsulta.emit(paciente)">Consultar</button>
+              <button class="btn-small" (click)="abrirModalEditar(paciente)">Editar</button>
+              <button *ngIf="puedeEliminar" class="btn-small text-danger" (click)="borrarPaciente(paciente.id)">🗑️</button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="!pacientesFiltrados.length">
+          <td colspan="6" class="empty-row">No hay pacientes registrados.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- MODAL: PACIENTE (CON VALIDACIONES ESTRICTAS) -->
+<div class="modal-overlay" *ngIf="mostrarModal">
+  <div class="modal-content fade-in-fast">
+    <div class="modal-header">
+      <h2>{{ pacienteEditando.id ? 'Editar Expediente del Paciente' : 'Nuevo Expediente Clínico' }}</h2>
+      <button class="close-btn" (click)="mostrarModal = false">×</button>
+    </div>
+    <div class="modal-body">
+      <h4 class="modal-section-title">Identificación del Paciente</h4>
+      <div class="form-row-2">
+        <div class="form-group"><label>Nombre(s) *</label><input type="text" class="form-input" [(ngModel)]="pacienteEditando.nombre" placeholder="Ej. Carlos"></div>
+        <div class="form-group"><label>Apellidos *</label><input type="text" class="form-input" [(ngModel)]="pacienteEditando.apellidos" placeholder="Ej. Gómez Ramírez"></div>
+      </div>
+      <div class="form-row-3">
+        <div class="form-group"><label>CURP (18 caracteres) *</label><input type="text" maxlength="18" class="form-input input-upper" [(ngModel)]="pacienteEditando.curp" placeholder="GORC850512HSRRMR01"></div>
+        <div class="form-group">
+          <label>Sexo *</label>
+          <select class="form-input" [(ngModel)]="pacienteEditando.sexo">
+            <option value="Masculino">Masculino</option>
+            <option value="Femenino">Femenino</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Fecha Nacimiento</label><input type="date" class="form-input" [(ngModel)]="pacienteEditando.fechaNacimiento"></div>
+      </div>
+
+      <h4 class="modal-section-title">Sección 1: Contacto y Emergencia</h4>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Teléfono (10 dígitos) *</label>
+          <input
+            type="tel"
+            inputmode="numeric"
+            maxlength="10"
+            class="form-input"
+            [(ngModel)]="pacienteEditando.telefono"
+            (keydown)="soloNumeros($event)"
+            (input)="limpiarTelefono($event)"
+            placeholder="6441112233">
+        </div>
+        <div class="form-group"><label>Contacto de Emergencia</label><input type="text" class="form-input" [(ngModel)]="pacienteEditando.contactoEmergencia" placeholder="Nombre (Parentesco) - Teléfono"></div>
+      </div>
+      <div class="form-group"><label>Dirección Completa</label><input type="text" class="form-input" [(ngModel)]="pacienteEditando.direccion" placeholder="Calle, Número, Colonia, Ciudad"></div>
+
+      <h4 class="modal-section-title">Sección 2: Antecedentes Médicos</h4>
+      <div class="form-group">
+        <label class="label-allergy">Alergias (Se destacarán en rojo)</label>
+        <input type="text" class="form-input input-allergy" [(ngModel)]="pacienteEditando.alergias" placeholder="Ej. Penicilina, AINEs o Ninguna">
+      </div>
+      <div class="form-group"><label>Antecedentes Heredo-Familiares</label><input type="text" class="form-input" [(ngModel)]="pacienteEditando.antecedentesHeredoFamiliares" placeholder="Ej. Madre con Diabetes Mellitus Tipo 2"></div>
+      <div class="form-group"><label>Antecedentes Personales Patológicos</label><input type="text" class="form-input" [(ngModel)]="pacienteEditando.antecedentesPatologicos" placeholder="Ej. Apendicectomía en 2018"></div>
+      <div class="form-group"><label>Antecedentes No Patológicos</label><input type="text" class="form-input" [(ngModel)]="pacienteEditando.antecedentesNoPatologicos" placeholder="Ej. Tabaquismo negado, actividad física regular"></div>
+
+      <button class="btn-primary w-100 btn-submit" [disabled]="guardando" (click)="guardarPaciente()">
+        {{ guardando ? 'Guardando...' : (pacienteEditando.id ? 'Actualizar Expediente' : 'Guardar Expediente') }}
+      </button>
+    </div>
+  </div>
+</div>

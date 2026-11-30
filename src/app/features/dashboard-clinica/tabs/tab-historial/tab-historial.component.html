@@ -1,0 +1,44 @@
+<div class="view-historial fade-in">
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <label>Filtrar por Fecha:</label>
+      <input type="date" class="form-input" [(ngModel)]="fechaFiltro">
+      <button class="btn-outline" (click)="fechaFiltro = ''">Mostrar Todas</button>
+    </div>
+    <button class="btn-outline" (click)="exportarHistorialCSV()">Exportar CSV</button>
+  </div>
+
+  <div class="recent-section table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Paciente Atendido</th>
+          <th>Médico</th>
+          <th>Diagnóstico (CIE-10)</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let con of consultasFiltradas" [class.row-pending-sync]="con.pendienteSync">
+          <td><strong>{{ con.fechaConsultaSegura | date:'shortDate' }}</strong></td>
+          <td><strong>{{ con.pacienteNombre }}</strong></td>
+          <td>{{ con.nombreDoctor || nombreDoctorDefault }}</td>
+          <td>
+            <span class="diag-text">{{ con.diagnostico }}</span>
+            <span *ngIf="con.codigoCIE10" class="cie-badge">{{ con.codigoCIE10 }}</span>
+          </td>
+          <td>
+            <span *ngIf="con.pendienteSync" class="sync-chip pending">⏳ Esperando internet</span>
+            <span *ngIf="!con.pendienteSync" class="sync-chip synced">En la nube</span>
+          </td>
+          <td><button class="btn-detalle" (click)="verDetalleConsulta.emit(con)">Ver Expediente</button></td>
+        </tr>
+        <tr *ngIf="!consultasFiltradas.length">
+          <td colspan="6" class="empty-row">No hay consultas registradas.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

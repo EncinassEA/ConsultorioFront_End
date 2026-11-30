@@ -1,0 +1,338 @@
+$surface: #ffffff;
+$text-main: #1e293b;
+$text-light: #64748b;
+$primary: #2563eb;
+$border: #e2e8f0;
+
+* {
+    box-sizing: border-box;
+}
+
+.text-danger {
+    color: #dc2626 !important;
+}
+
+.unit-muted {
+    color: $text-light;
+}
+
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+
+    .toolbar-left,
+    .toolbar-right {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .search-input,
+    .select-sort {
+        padding: 0.72rem 0.95rem;
+        border: 1px solid $border;
+        border-radius: 0.5rem;
+        outline: none;
+
+        &:focus {
+            border-color: $primary;
+        }
+    }
+}
+
+.readonly-badge {
+    font-size: 0.82rem;
+    color: $text-light;
+    background: #f1f5f9;
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.view-toggle {
+    display: flex;
+    background: #e2e8f0;
+    border-radius: 0.5rem;
+    padding: 0.2rem;
+
+    button {
+        border: none;
+        background: transparent;
+        padding: 0.55rem 0.95rem;
+        border-radius: 0.4rem;
+        font-weight: 600;
+        color: $text-light;
+        cursor: pointer;
+
+        &.active {
+            background: white;
+            color: $text-main;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+    }
+}
+
+.inventory-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 1.5rem;
+}
+
+.inventory-card {
+    background: $surface;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    border: 1px solid transparent;
+
+    &.critical {
+        border-color: #fca5a5;
+        background: #fef2f2;
+    }
+
+    .card-head {
+        display: flex;
+        justify-content: space-between;
+
+        h4 {
+            margin: 0;
+        }
+    }
+
+    .card-body {
+        padding: 1rem 0;
+
+        .qty {
+            margin: 0;
+            font-size: 2rem;
+
+            small {
+                font-size: 1rem;
+                color: $text-light;
+            }
+        }
+
+        .status {
+            font-size: 0.85rem;
+            color: #059669;
+
+            &.alert {
+                color: #dc2626;
+                font-weight: 700;
+            }
+        }
+
+        .exp-date {
+            color: $text-light;
+        }
+    }
+
+    .card-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+}
+
+.empty-msg {
+    color: $text-light;
+    margin-top: 1.5rem;
+}
+
+.recent-section {
+    background: $surface;
+    border-radius: 1rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+        padding: 1rem 1.25rem;
+        text-align: left;
+    }
+
+    th {
+        background: #f8fafc;
+        color: $text-light;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        border-bottom: 2px solid $border;
+    }
+
+    td {
+        border-bottom: 1px solid $border;
+        color: $text-main;
+    }
+
+    tr.row-critical {
+        background: #fef2f2;
+    }
+
+    .empty-row {
+        text-align: center;
+        padding: 2rem;
+        color: $text-light;
+    }
+}
+
+.table-actions {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+}
+
+.status-pill {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+
+    &.pill-optimo {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    &.pill-critico {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+}
+
+.btn-primary {
+    background: $primary;
+    color: white;
+    border: none;
+    padding: 0.75rem 1.35rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+
+    &.w-100 {
+        width: 100%;
+    }
+}
+
+.btn-small {
+    padding: 0.4rem 0.75rem;
+    background: #f1f5f9;
+    border: 1px solid $border;
+    border-radius: 0.35rem;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    z-index: 1000;
+}
+
+.modal-content {
+    background: white;
+    width: 100%;
+    max-width: 440px;
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid $border;
+        background: #f8fafc;
+
+        h2 {
+            margin: 0;
+            font-size: 1.15rem;
+            color: $text-main;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            color: $text-light;
+        }
+    }
+
+    .modal-body {
+        padding: 1.5rem;
+    }
+}
+
+.form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.9rem;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+
+    label {
+        display: block;
+        font-size: 0.83rem;
+        font-weight: 600;
+        color: $text-light;
+        margin-bottom: 0.35rem;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 0.72rem 0.85rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 0.5rem;
+        font-family: inherit;
+        outline: none;
+
+        &:focus {
+            border-color: $primary;
+        }
+    }
+}
+
+@media (max-width: 768px) {
+
+    .toolbar,
+    .toolbar-left,
+    .toolbar-right {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+    }
+
+    .search-input,
+    .select-sort,
+    .btn-primary {
+        width: 100%;
+    }
+
+    .inventory-grid,
+    .form-row-2 {
+        grid-template-columns: 1fr;
+    }
+}

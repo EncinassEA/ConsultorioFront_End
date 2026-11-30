@@ -1,0 +1,258 @@
+<div class="view-personal fade-in">
+  <div class="toolbar">
+    <h3 class="section-title">Especialistas y Recepcionistas ({{ listaPersonal.length }})</h3>
+    <div class="toolbar-right">
+      <div class="view-toggle">
+        <button [class.active]="vistaPersonal === 'tarjetas'" (click)="vistaPersonal = 'tarjetas'">⊞ Tarjetas</button>
+        <button [class.active]="vistaPersonal === 'lista'" (click)="vistaPersonal = 'lista'">☰ Lista</button>
+      </div>
+      <button class="btn-primary" (click)="abrirModalNuevoPersonal()">+ Registrar Personal</button>
+    </div>
+  </div>
+
+  <!-- MODO TARJETAS -->
+  <div class="staff-list" *ngIf="vistaPersonal === 'tarjetas'">
+    <div
+      class="staff-card"
+      *ngFor="let user of listaPersonal"
+      [style.opacity]="user.estado === 'Suspendido' ? '0.7' : '1'"
+      [style.border-top]="'4px solid ' + (user.colorAgenda || '#2563eb')">
+
+      <div class="staff-card-top">
+        <div class="staff-identity">
+          <div class="staff-avatar" [style.background-color]="user.colorAgenda || '#2563eb'">
+            {{ user.rol === 'Doctor' ? '👨‍⚕️' : '💼' }}
+          </div>
+          <div>
+            <h4>{{ user.nombre }}</h4>
+            <span class="role-chip">{{ user.rol }}</span>
+          </div>
+        </div>
+        <span
+          class="status-pill"
+          [ngClass]="user.estado === 'Suspendido' ? 'pill-critico' : 'pill-optimo'">
+          {{ user.estado || 'Activo' }}
+        </span>
+      </div>
+
+      <p class="staff-meta">📧 {{ user.correo }}</p>
+      <p class="staff-meta">📞 {{ user.telefono || 'Sin teléfono' }}</p>
+      <p class="staff-meta" *ngIf="user.estudios">🎓 {{ user.estudios }}</p>
+      <p class="staff-cedula" *ngIf="user.cedulaProfesional">Cédula: {{ user.cedulaProfesional }}</p>
+
+      <div class="staff-actions">
+        <button class="btn-outline w-100" (click)="abrirModalEditarPersonal(user)">Editar</button>
+        <button
+          *ngIf="user.estado !== 'Suspendido'"
+          class="btn-outline btn-warn w-100"
+          (click)="suspenderPersonal(user)">
+          Suspender
+        </button>
+        <button
+          *ngIf="user.estado === 'Suspendido'"
+          class="btn-success w-100"
+          (click)="activarPersonal(user)">
+          Reactivar
+        </button>
+        <button class="btn-outline btn-danger-icon" title="Eliminar usuario" (click)="eliminarPersonal(user)">
+          🗑️
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODO LISTA -->
+  <div class="recent-section table-scroll" *ngIf="vistaPersonal === 'lista'">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Rol</th>
+          <th>Correo</th>
+          <th>Teléfono / Cédula</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of listaPersonal" [style.opacity]="user.estado === 'Suspendido' ? '0.65' : '1'">
+          <td>
+            <span class="doctor-dot" [style.background-color]="user.colorAgenda || '#2563eb'"></span>
+            <strong>{{ user.nombre }}</strong>
+          </td>
+          <td>{{ user.rol }}</td>
+          <td>{{ user.correo }}</td>
+          <td>{{ user.telefono || 'S/N' }}<span *ngIf="user.cedulaProfesional"> · Céd. {{ user.cedulaProfesional }}</span></td>
+          <td>
+            <span class="status-pill" [ngClass]="user.estado === 'Suspendido' ? 'pill-critico' : 'pill-optimo'">
+              {{ user.estado || 'Activo' }}
+            </span>
+          </td>
+          <td>
+            <div class="table-actions">
+              <button class="btn-small" (click)="abrirModalEditarPersonal(user)">Editar</button>
+              <button *ngIf="user.estado !== 'Suspendido'" class="btn-small text-warn" (click)="suspenderPersonal(user)">Suspender</button>
+              <button *ngIf="user.estado === 'Suspendido'" class="btn-small text-ok" (click)="activarPersonal(user)">Reactivar</button>
+              <button class="btn-small text-danger" title="Eliminar" (click)="eliminarPersonal(user)">🗑️</button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="!listaPersonal.length">
+          <td colspan="6" class="empty-row">No hay personal registrado.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- MODAL: REGISTRAR / EDITAR PERSONAL + OTP BREVO -->
+<div class="modal-overlay" *ngIf="mostrarModalPersonal">
+  <div class="modal-content fade-in-fast">
+    <div class="modal-header">
+      <h2>
+        {{ pasoVerificacionPersonal
+          ? 'Verificar Correo del Usuario'
+          : (personalEditando.id ? 'Editar Personal Clínico' : 'Registrar Personal Clínico') }}
+      </h2>
+      <button class="close-btn" (click)="cerrarModalPersonal()">×</button>
+    </div>
+
+    <!-- PASO 1: FORMULARIO -->
+    <div class="modal-body" *ngIf="!pasoVerificacionPersonal">
+      <div class="form-group">
+        <label>Nombre Completo *</label>
+        <input type="text" class="form-input" [(ngModel)]="personalEditando.nombre" placeholder="Dr. Roberto Sánchez">
+      </div>
+
+      <div class="form-group">
+        <label>Correo Electrónico (Login y Notificaciones) *</label>
+        <input type="email" class="form-input" [(ngModel)]="personalEditando.correo" placeholder="roberto@clinica.com">
+      </div>
+
+      <div class="form-group">
+        <label>{{ personalEditando.id ? 'Nueva Contraseña segura (opcional)' : 'Contraseña segura (mín. 8 caracteres) *' }}</label>
+        <div class="password-wrapper">
+          <input
+            [type]="verPasswordPersonal ? 'text' : 'password'"
+            class="form-input"
+            [(ngModel)]="personalEditando.password"
+            [placeholder]="personalEditando.id ? 'Dejar vacía para no cambiar' : 'Ej. Doctor2026!'">
+          <button type="button" class="toggle-eye" (click)="verPasswordPersonal = !verPasswordPersonal" [title]="verPasswordPersonal ? 'Ocultar' : 'Mostrar'">
+            <svg *ngIf="!verPasswordPersonal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <svg *ngIf="verPasswordPersonal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+          </button>
+        </div>
+        <div class="password-rules" *ngIf="!personalEditando.id || personalEditando.password">
+          <span [class.ok]="evaluarPassword(personalEditando.password).minLength">✓ 8+ caracteres</span>
+          <span [class.ok]="evaluarPassword(personalEditando.password).mayuscula">✓ Mayúscula</span>
+          <span [class.ok]="evaluarPassword(personalEditando.password).minuscula">✓ Minúscula</span>
+          <span [class.ok]="evaluarPassword(personalEditando.password).numero">✓ Número</span>
+          <span [class.ok]="evaluarPassword(personalEditando.password).especial">✓ Carácter especial</span>
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Rol</label>
+          <select class="form-input" [(ngModel)]="personalEditando.rol">
+            <option value="Doctor">Doctor</option>
+            <option value="Recepcionista">Recepcionista</option>
+            <option value="Admin">Admin</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Teléfono (10 dígitos) *</label>
+          <input
+            type="tel"
+            inputmode="numeric"
+            maxlength="10"
+            class="form-input"
+            [(ngModel)]="personalEditando.telefono"
+            (keydown)="soloNumeros($event)"
+            (input)="limpiarTelefono($event)"
+            placeholder="6441234567">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Color identificador en la Agenda (bloquea colores en uso)</label>
+        <div class="color-palette-picker">
+          <button
+            type="button"
+            class="color-swatch"
+            *ngFor="let color of paletaColoresAgenda"
+            [style.background-color]="color"
+            [class.selected]="personalEditando.colorAgenda === color"
+            [class.in-use]="!!colorUsadoPorOtro(color)"
+            [disabled]="!!colorUsadoPorOtro(color)"
+            (click)="!colorUsadoPorOtro(color) && (personalEditando.colorAgenda = color)"
+            [title]="colorUsadoPorOtro(color) ? 'Bloqueado — en uso por ' + colorUsadoPorOtro(color) : 'Color disponible'">
+            <span *ngIf="personalEditando.colorAgenda === color && !colorUsadoPorOtro(color)">✓</span>
+            <span *ngIf="colorUsadoPorOtro(color)">×</span>
+          </button>
+        </div>
+        <small *ngIf="colorUsadoPorOtro(personalEditando.colorAgenda)" class="color-warn">
+          Este color ya está en uso por {{ colorUsadoPorOtro(personalEditando.colorAgenda) }}. Elige uno disponible.
+        </small>
+        <small *ngIf="!colorUsadoPorOtro(personalEditando.colorAgenda)" class="color-hint">
+          Los colores marcados con × ya pertenecen a otro usuario activo.
+        </small>
+      </div>
+
+      <div class="form-group" *ngIf="personalEditando.rol === 'Doctor'">
+        <label>Especialidad / Estudios</label>
+        <input type="text" class="form-input" [(ngModel)]="personalEditando.estudios" placeholder="Odontología General / Cirujano Dental">
+      </div>
+      <div class="form-group" *ngIf="personalEditando.rol === 'Doctor'">
+        <label>Cédula Profesional</label>
+        <input type="text" class="form-input" [(ngModel)]="personalEditando.cedulaProfesional" placeholder="5164506">
+      </div>
+
+      <button class="btn-primary w-100" [disabled]="enviandoCodigo || guardandoPersonal" (click)="guardarPersonal()">
+        {{ personalEditando.id
+          ? (guardandoPersonal ? 'Guardando cambios...' : 'Guardar Cambios')
+          : (enviandoCodigo ? 'Enviando código de verificación...' : 'Continuar y Verificar Correo') }}
+      </button>
+    </div>
+
+    <!-- PASO 2: VERIFICACIÓN DE CÓDIGO OTP -->
+    <div class="modal-body otp-step-box" *ngIf="pasoVerificacionPersonal">
+      <div class="otp-badge">📧</div>
+      <h4>Verifica el correo del nuevo perfil</h4>
+      <p class="otp-hint">
+        Enviamos un código de 6 dígitos a <strong>{{ personalEditando.correo }}</strong>. Ingrésalo aquí para activar su cuenta.
+      </p>
+
+      <div class="form-group">
+        <input
+          type="tel"
+          inputmode="numeric"
+          maxlength="6"
+          class="form-input otp-input"
+          [(ngModel)]="codigoPersonal"
+          (keydown)="soloNumeros($event)"
+          (input)="limpiarOtp($event)"
+          (keyup.enter)="confirmarCodigoYCrearPersonal()"
+          placeholder="000000">
+      </div>
+
+      <button
+        class="btn-primary w-100"
+        [disabled]="guardandoPersonal || codigoPersonal.length !== 6"
+        (click)="confirmarCodigoYCrearPersonal()">
+        {{ guardandoPersonal ? 'Verificando y creando perfil...' : 'Confirmar Código y Registrar Usuario' }}
+      </button>
+
+      <div class="otp-actions-row">
+        <button type="button" class="btn-link-otp" (click)="pasoVerificacionPersonal = false">← Corregir datos</button>
+        <button type="button" class="btn-link-otp" [disabled]="enviandoCodigo" (click)="guardarPersonal()">Reenviar código</button>
+      </div>
+    </div>
+  </div>
+</div>

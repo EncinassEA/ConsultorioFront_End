@@ -24,12 +24,8 @@
       <h2>{{ configClinica.nombre }}</h2>
       <button *ngIf="permisos.verClinica" type="button" class="btn-clinic-panel" (click)="abrirPerfilClinica(); $event.stopPropagation()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 21h18"></path>
-          <path d="M5 21V7l8-4v18"></path>
-          <path d="M19 21V11l-6-4"></path>
-          <path d="M9 9v.01"></path>
-          <path d="M9 12v.01"></path>
-          <path d="M9 15v.01"></path>
+          <path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-4"></path>
+          <path d="M9 9v.01"></path><path d="M9 12v.01"></path><path d="M9 15v.01"></path>
         </svg>
         <span>Mi Clínica</span>
       </button>
@@ -55,9 +51,7 @@
       </div>
       <button type="button" class="btn-logout" (click)="cerrarSesion()" title="Cerrar Sesión" aria-label="Cerrar Sesión">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-          <polyline points="16 17 21 12 16 7"></polyline>
-          <line x1="21" y1="12" x2="9" y2="12"></line>
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line>
         </svg>
       </button>
     </div>
@@ -94,17 +88,13 @@
         <div class="only-mobile mobile-top-actions">
           <button *ngIf="permisos.verClinica" type="button" class="btn-mobile-icon clinic" (click)="abrirPerfilClinica()" title="Mi Clínica">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 21h18"></path>
-              <path d="M5 21V7l8-4v18"></path>
-              <path d="M19 21V11l-6-4"></path>
+              <path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-4"></path>
             </svg>
             <span>Clínica</span>
           </button>
           <button type="button" class="btn-mobile-icon logout" (click)="cerrarSesion()" title="Cerrar Sesión" aria-label="Cerrar Sesión">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-              <polyline points="16 17 21 12 16 7"></polyline>
-              <line x1="21" y1="12" x2="9" y2="12"></line>
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line>
             </svg>
           </button>
         </div>
@@ -152,37 +142,13 @@
                   📞 {{ obtenerTelefonoCita(cita) }}
                 </span>
               </span>
-              <small *ngIf="cita.notasRecepcion" style="display: block; color: #b45309; margin-top: 2px;">
-                📝 {{ cita.notasRecepcion }}
-              </small>
-              <small *ngIf="cita.motivoCancelacion" style="display: block; color: #b91c1c; font-weight: 600; margin-top: 2px;">
-                ❌ Cancelación: {{ cita.motivoCancelacion }}
-              </small>
+              <small *ngIf="cita.notasRecepcion" style="display: block; color: #b45309; margin-top: 2px;">📝 {{ cita.notasRecepcion }}</small>
+              <small *ngIf="cita.motivoCancelacion" style="display: block; color: #b91c1c; font-weight: 600; margin-top: 2px;">❌ Cancelación: {{ cita.motivoCancelacion }}</small>
             </div>
             <div style="display: flex; align-items: center; gap: 0.45rem;" (click)="$event.stopPropagation()">
-              <button
-                *ngIf="cita.estado === 'Pendiente' && permisos.aceptarCitas && !cita.pendienteSync"
-                class="btn-small"
-                style="background: #10b981; color: white; font-weight: 700; border: none; padding: 0.35rem 0.7rem;"
-                (click)="aceptarCita(cita)">
-                Aceptar
-              </button>
-              <button
-                class="btn-small"
-                style="font-weight: 600; padding: 0.35rem 0.75rem;"
-                title="Ver detalles y teléfono"
-                (click)="abrirDetalleCita(cita)">
-                Ver
-              </button>
-              <div
-                class="badge"
-                [ngClass]="{
-                  'badge-green': cita.estado === 'Completada',
-                  'badge-gray': cita.estado === 'Cancelada',
-                  'badge-yellow': cita.estado === 'Pendiente' || cita.estado === 'Agendada'
-                }">
-                {{ cita.estado }}
-              </div>
+              <button *ngIf="cita.estado === 'Pendiente' && permisos.aceptarCitas && !cita.pendienteSync" class="btn-small" style="background: #10b981; color: white; font-weight: 700; border: none; padding: 0.35rem 0.7rem;" (click)="aceptarCita(cita)">Aceptar</button>
+              <button class="btn-small" style="font-weight: 600; padding: 0.35rem 0.75rem;" (click)="abrirDetalleCita(cita)">Ver</button>
+              <div class="badge" [ngClass]="{'badge-green': cita.estado === 'Completada', 'badge-gray': cita.estado === 'Cancelada', 'badge-yellow': cita.estado === 'Pendiente' || cita.estado === 'Agendada'}">{{ cita.estado }}</div>
             </div>
           </div>
           <p *ngIf="!citasDeHoy.length" style="color: #64748b; padding: 1rem;">No hay citas programadas para hoy.</p>
@@ -196,106 +162,36 @@
           <input type="date" class="form-input" style="width: 100%; margin-bottom: 1rem;" [value]="fechaFiltroAgenda" (change)="filtrarAgendaPorDia($any($event.target).value)">
           <button class="btn-primary w-100" style="margin-bottom: 1.25rem;" (click)="abrirModalAgendarCita()">+ Agendar Cita</button>
 
-          <h4 style="color: #64748b; font-size: 0.9rem; margin-bottom: 0.5rem; text-transform: uppercase;">
-            Citas del {{ fechaFiltroAgenda }}
-          </h4>
-
-          <div *ngIf="esDiaCerrado(fechaFiltroAgenda)" class="slots-empty" style="margin-bottom: 0.75rem;">
-            La clínica permanece cerrada este día.
-          </div>
+          <h4 style="color: #64748b; font-size: 0.9rem; margin-bottom: 0.5rem; text-transform: uppercase;">Citas del {{ fechaFiltroAgenda }}</h4>
+          <div *ngIf="esDiaCerrado(fechaFiltroAgenda)" class="slots-empty" style="margin-bottom: 0.75rem;">La clínica permanece cerrada este día.</div>
 
           <div style="display: flex; flex-direction: column; gap: 0.65rem; max-height: 460px; overflow-y: auto;">
-            <div
-              *ngFor="let cita of citasFiltradasAgenda"
-              class="agenda-card-item"
-              [class.cita-offline-card]="cita.pendienteSync"
-              style="padding: 0.85rem; background: #f8fafc; border-radius: 8px;"
-              [style.border-left]="'4px solid ' + cita.colorDoctor">
-
+            <div *ngFor="let cita of citasFiltradasAgenda" class="agenda-card-item" [class.cita-offline-card]="cita.pendienteSync" style="padding: 0.85rem; background: #f8fafc; border-radius: 8px;" [style.border-left]="'4px solid ' + cita.colorDoctor">
               <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.4rem;">
                 <strong style="color: #1e293b; cursor: pointer;" (click)="abrirDetalleCita(cita)">{{ cita.pacienteNombre }}</strong>
-                <span
-                  style="font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; font-weight: 600;"
+                <span style="font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; font-weight: 600;"
                   [style.background]="cita.estado === 'Completada' ? '#d1fae5' : cita.estado === 'Cancelada' ? '#fee2e2' : cita.estado === 'Pendiente' ? '#fde68a' : '#dbeafe'"
                   [style.color]="cita.estado === 'Completada' ? '#065f46' : cita.estado === 'Cancelada' ? '#b91c1c' : cita.estado === 'Pendiente' ? '#92400e' : '#1d4ed8'">
                   {{ cita.estado }}
                 </span>
               </div>
-
-              <div *ngIf="cita.pendienteSync" class="sync-chip pending" style="margin: 0.35rem 0;">
-                ⏳ Guardada sin internet — esperando conexión
-              </div>
-
-              <small *ngIf="cita.folio && !cita.pendienteSync" style="display: block; color: #2563eb; font-weight: 600; font-size: 0.72rem;">
-                Folio: {{ cita.folio }}
-              </small>
-
+              <div *ngIf="cita.pendienteSync" class="sync-chip pending" style="margin: 0.35rem 0;">⏳ Guardada sin internet — esperando conexión</div>
+              <small *ngIf="cita.folio && !cita.pendienteSync" style="display: block; color: #2563eb; font-weight: 600; font-size: 0.72rem;">Folio: {{ cita.folio }}</small>
               <span style="font-size: 0.84rem; color: #64748b; display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap;">
-                {{ cita.fechaHoraSegura | date:'shortTime' }} |
-                <span class="doctor-dot" [style.background-color]="cita.colorDoctor"></span>
-                {{ cita.nombreDoctor }}
+                {{ cita.fechaHoraSegura | date:'shortTime' }} | <span class="doctor-dot" [style.background-color]="cita.colorDoctor"></span> {{ cita.nombreDoctor }}
               </span>
-
-              <!-- TELÉFONO RÁPIDO PARA MARCAR -->
               <div *ngIf="obtenerTelefonoCita(cita)" style="margin: 0.25rem 0; font-size: 0.82rem;">
-                <a [href]="'tel:' + obtenerTelefonoCita(cita)" style="color: #0f766e; font-weight: 700; text-decoration: none;">
-                  📞 {{ obtenerTelefonoCita(cita) }}
-                </a>
+                <a [href]="'tel:' + obtenerTelefonoCita(cita)" style="color: #0f766e; font-weight: 700; text-decoration: none;">📞 {{ obtenerTelefonoCita(cita) }}</a>
               </div>
-
               <p style="margin: 0.25rem 0 0.4rem 0; font-size: 0.82rem; color: #334155;">{{ cita.motivo }}</p>
-
-              <!-- NOTAS DE RECEPCIÓN Y MOTIVO DE CANCELACIÓN (SEPARADOS) -->
-              <div
-                *ngIf="cita.notasRecepcion"
-                style="font-size: 0.76rem; padding: 0.35rem 0.5rem; border-radius: 6px; margin-bottom: 0.4rem; background: #fffbeb; color: #92400e;">
-                📝 {{ cita.notasRecepcion }}
-              </div>
-
-              <div
-                *ngIf="cita.motivoCancelacion"
-                style="font-size: 0.76rem; padding: 0.35rem 0.5rem; border-radius: 6px; margin-bottom: 0.5rem; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca;">
-                <strong>Cancelación:</strong> {{ cita.motivoCancelacion }}
-              </div>
-
+              <div *ngIf="cita.notasRecepcion" style="font-size: 0.76rem; padding: 0.35rem 0.5rem; border-radius: 6px; margin-bottom: 0.4rem; background: #fffbeb; color: #92400e;">📝 {{ cita.notasRecepcion }}</div>
+              <div *ngIf="cita.motivoCancelacion" style="font-size: 0.76rem; padding: 0.35rem 0.5rem; border-radius: 6px; margin-bottom: 0.5rem; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca;"><strong>Cancelación:</strong> {{ cita.motivoCancelacion }}</div>
               <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
-                <button
-                  *ngIf="cita.estado === 'Pendiente' && permisos.aceptarCitas && !cita.pendienteSync"
-                  class="btn-small"
-                  style="flex: 1; background: #10b981; color: white; font-weight: 700; border: none;"
-                  (click)="aceptarCita(cita)">
-                  Aceptar
-                </button>
-                <button
-                  *ngIf="permisos.verConsulta && cita.estado !== 'Completada' && cita.estado !== 'Cancelada'"
-                  class="btn-small"
-                  style="flex: 1; background: #eff6ff; color: #2563eb; font-weight: 600;"
-                  (click)="iniciarConsultaDesdeCita(cita)">
-                  Consultar
-                </button>
-                <button
-                  class="btn-small"
-                  style="background: #f1f5f9; color: #334155; font-weight: 600;"
-                  title="Ver detalle, teléfono y expediente"
-                  (click)="abrirDetalleCita(cita)">
-                  Ver
-                </button>
-                <button
-                  *ngIf="!cita.pendienteSync && cita.estado !== 'Completada' && cita.estado !== 'Cancelada'"
-                  class="btn-small"
-                  style="color: #d97706;"
-                  title="Cancelar con nota"
-                  (click)="cancelarCita(cita)">
-                  ✖
-                </button>
-                <button
-                  *ngIf="permisos.eliminarCitas"
-                  class="btn-small"
-                  style="color: #dc2626;"
-                  title="Eliminar cita"
-                  (click)="eliminarCita(cita.id)">
-                  🗑️
-                </button>
+                <button *ngIf="cita.estado === 'Pendiente' && permisos.aceptarCitas && !cita.pendienteSync" class="btn-small" style="flex: 1; background: #10b981; color: white; font-weight: 700; border: none;" (click)="aceptarCita(cita)">Aceptar</button>
+                <button *ngIf="permisos.verConsulta && cita.estado !== 'Completada' && cita.estado !== 'Cancelada'" class="btn-small" style="flex: 1; background: #eff6ff; color: #2563eb; font-weight: 600;" (click)="iniciarConsultaDesdeCita(cita)">Consultar</button>
+                <button class="btn-small" style="background: #f1f5f9; color: #334155; font-weight: 600;" (click)="abrirDetalleCita(cita)">Ver</button>
+                <button *ngIf="!cita.pendienteSync && cita.estado !== 'Completada' && cita.estado !== 'Cancelada'" class="btn-small" style="color: #d97706;" title="Cancelar con nota" (click)="cancelarCita(cita)">✖</button>
+                <button *ngIf="permisos.eliminarCitas" class="btn-small" style="color: #dc2626;" title="Eliminar cita" (click)="eliminarCita(cita.id)">🗑️</button>
               </div>
             </div>
             <p *ngIf="!citasFiltradasAgenda.length" style="color: #94a3b8; font-size: 0.9rem; text-align: center; padding: 1rem 0;">No hay citas este día.</p>
@@ -309,23 +205,10 @@
               <h3 style="min-width: 170px; text-align: center;">{{ mesActualTitulo }}</h3>
               <button class="nav-btn" (click)="mesSiguiente()">▶</button>
             </div>
-
-            <!-- LEYENDA Y FILTRO POR COLOR DE DOCTOR -->
             <div class="doctor-legend">
-              <button
-                class="legend-pill"
-                [class.active]="doctorFiltroAgenda === 0"
-                (click)="seleccionarDoctorAgenda(0)">
-                Todos los médicos
-              </button>
-              <button
-                *ngFor="let doc of listaDoctores"
-                class="legend-pill"
-                [class.active]="doctorFiltroAgenda === doc.id"
-                [style.border-color]="doctorFiltroAgenda === doc.id ? doc.colorAgenda : ''"
-                (click)="seleccionarDoctorAgenda(doc.id)">
-                <span class="doctor-dot" [style.background-color]="doc.colorAgenda"></span>
-                {{ doc.nombre }}
+              <button class="legend-pill" [class.active]="doctorFiltroAgenda === 0" (click)="seleccionarDoctorAgenda(0)">Todos los médicos</button>
+              <button *ngFor="let doc of listaDoctores" class="legend-pill" [class.active]="doctorFiltroAgenda === doc.id" [style.border-color]="doctorFiltroAgenda === doc.id ? doc.colorAgenda : ''" (click)="seleccionarDoctorAgenda(doc.id)">
+                <span class="doctor-dot" [style.background-color]="doc.colorAgenda"></span> {{ doc.nombre }}
               </button>
             </div>
           </div>
@@ -333,27 +216,15 @@
           <div class="calendar-container fade-in" style="flex: 1; min-height: 500px;">
             <div class="calendar-header"><div>DOM</div><div>LUN</div><div>MAR</div><div>MIÉ</div><div>JUE</div><div>VIE</div><div>SÁB</div></div>
             <div class="calendar-grid">
-              <div
-                class="calendar-cell"
-                *ngFor="let dia of diasCalendario"
-                [ngClass]="{'inactive': dia.inactivo, 'closed-day': !dia.inactivo && dia.cerrado}"
-                (click)="!dia.inactivo && filtrarAgendaPorDia(dia.fechaCompleta)">
+              <div class="calendar-cell" *ngFor="let dia of diasCalendario" [ngClass]="{'inactive': dia.inactivo, 'closed-day': !dia.inactivo && dia.cerrado}" (click)="!dia.inactivo && filtrarAgendaPorDia(dia.fechaCompleta)">
                 <div class="day-cell-top" *ngIf="dia.numero">
                   <span class="day-number">{{ dia.numero }}</span>
                   <span class="closed-badge" *ngIf="dia.cerrado">Cerrado</span>
                 </div>
                 <div class="events-container">
-                  <div
-                    class="event-pill"
-                    *ngFor="let cita of dia.citas"
-                    [style.background-color]="cita.colorDoctor"
-                    [ngClass]="{
-                      'pill-cancelada': cita.estado === 'Cancelada',
-                      'pill-completada': cita.estado === 'Completada',
-                      'pill-offline': cita.pendienteSync
-                    }"
-                    (click)="abrirDetalleCita(cita, $event)"
-                    title="{{ cita.pendienteSync ? 'Esperando internet · ' : '' }}{{ cita.nombreDoctor }} — {{ cita.motivo }} ({{ cita.estado }})">
+                  <div class="event-pill" *ngFor="let cita of dia.citas" [style.background-color]="cita.colorDoctor"
+                    [ngClass]="{'pill-cancelada': cita.estado === 'Cancelada', 'pill-completada': cita.estado === 'Completada', 'pill-offline': cita.pendienteSync}"
+                    (click)="abrirDetalleCita(cita, $event)">
                     <span *ngIf="cita.pendienteSync" class="clock-pulse">⏳ </span>
                     <span *ngIf="!cita.pendienteSync && cita.estado === 'Pendiente'">📩 </span>
                     <span *ngIf="!cita.pendienteSync && cita.estado === 'Completada'">✅ </span>
@@ -369,92 +240,47 @@
 
       <!-- ================= VISTA 3: CONSULTA Y EXPEDIENTE CLÍNICO ================= -->
       <div *ngIf="activeTab === 'consulta' && permisos.verConsulta" class="view-consulta fade-in">
-
         <div *ngIf="!pacienteEnConsulta" class="seleccion-paciente fade-in">
           <div class="toolbar" style="background: white; padding: 1rem 1.25rem; border-radius: 1rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
             <div style="display: flex; gap: 0.85rem; align-items: center; justify-content: space-between; width: 100%; flex-wrap: wrap;">
               <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
                 <strong style="color: #1e293b; font-size: 1rem;">
-                  {{ permisos.esAdmin && verTodasCitasConsulta ? 'Todas las citas de hoy' : 'Mis citas programadas para hoy' }}
-                  ({{ citasConsultaHoy.length }})
+                  {{ permisos.esAdmin && verTodasCitasConsulta ? 'Todas las citas de hoy' : 'Mis citas programadas para hoy' }} ({{ citasConsultaHoy.length }})
                 </strong>
-
                 <div *ngIf="permisos.esAdmin" class="view-toggle">
-                  <button type="button" [class.active]="!verTodasCitasConsulta" (click)="verTodasCitasConsulta = false">
-                    Mis citas
-                  </button>
-                  <button type="button" [class.active]="verTodasCitasConsulta" (click)="verTodasCitasConsulta = true">
-                    Todas las de la clínica
-                  </button>
+                  <button type="button" [class.active]="!verTodasCitasConsulta" (click)="verTodasCitasConsulta = false">Mis citas</button>
+                  <button type="button" [class.active]="verTodasCitasConsulta" (click)="verTodasCitasConsulta = true">Todas las de la clínica</button>
                 </div>
               </div>
-
               <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
-                <button type="button" class="btn-outline" (click)="cambiarPestana('pacientes')">
-                  Paciente sin cita (ir a Pacientes)
-                </button>
-                <button
-                  type="button"
-                  class="btn-primary"
-                  (click)="abrirModalNuevoPaciente()"
-                  [disabled]="isOffline"
-                  [title]="isOffline ? 'Conéctate a internet para dar de alta pacientes nuevos' : ''">
-                  + Nuevo Paciente
-                </button>
+                <button type="button" class="btn-outline" (click)="cambiarPestana('pacientes')">Paciente sin cita (ir a Pacientes)</button>
+                <button type="button" class="btn-primary" (click)="irANuevoPaciente()" [disabled]="isOffline">+ Nuevo Paciente</button>
               </div>
             </div>
           </div>
 
           <div class="pacientes-grid" style="margin-top: 1.25rem;" *ngIf="citasConsultaHoy.length">
-            <div
-              class="paciente-card"
-              *ngFor="let cita of citasConsultaHoy"
-              [style.border-top]="'4px solid ' + (cita.colorDoctor || '#2563eb')">
+            <div class="paciente-card" *ngFor="let cita of citasConsultaHoy" [style.border-top]="'4px solid ' + (cita.colorDoctor || '#2563eb')">
               <div class="card-header">
                 <div class="avatar">👤</div>
                 <div>
                   <h4>{{ cita.pacienteNombre }}</h4>
-                  <p>
-                    {{ cita.fechaHoraSegura | date:'shortTime' }} — {{ cita.estado }}
-                    <span *ngIf="cita.pendienteSync" class="sync-chip pending" style="margin-left: 4px;">⏳ Local</span>
-                  </p>
+                  <p>{{ cita.fechaHoraSegura | date:'shortTime' }} — {{ cita.estado }} <span *ngIf="cita.pendienteSync" class="sync-chip pending">⏳ Local</span></p>
                 </div>
               </div>
-
               <div style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: #334155; background: #f8fafc; border: 1px solid #e2e8f0; padding: 0.25rem 0.6rem; border-radius: 999px; margin-bottom: 0.65rem;">
                 <span class="doctor-dot" [style.background-color]="cita.colorDoctor"></span>
                 <span>Asignada a: <strong>{{ cita.nombreDoctor }}</strong></span>
               </div>
-
-              <p style="font-size: 0.9rem; color: #475569; margin: 0 0 1rem 0;">
-                <strong>Motivo:</strong> {{ cita.motivo }}
-              </p>
-
-              <button
-                *ngIf="cita.estado !== 'Completada' && cita.estado !== 'Cancelada'"
-                class="btn-primary w-100"
-                (click)="iniciarConsultaDesdeCita(cita)">
-                Atender Cita y Llenar Expediente
-              </button>
-              <button
-                *ngIf="cita.estado === 'Completada' || cita.estado === 'Cancelada'"
-                class="btn-outline w-100"
-                disabled
-                style="opacity: 0.6; cursor: not-allowed; margin-top: 0;">
-                {{ cita.estado === 'Completada' ? 'Cita Completada' : 'Cita Cancelada' }}
-              </button>
+              <p style="font-size: 0.9rem; color: #475569; margin: 0 0 1rem 0;"><strong>Motivo:</strong> {{ cita.motivo }}</p>
+              <button *ngIf="cita.estado !== 'Completada' && cita.estado !== 'Cancelada'" class="btn-primary w-100" (click)="iniciarConsultaDesdeCita(cita)">Atender Cita y Llenar Expediente</button>
+              <button *ngIf="cita.estado === 'Completada' || cita.estado === 'Cancelada'" class="btn-outline w-100" disabled style="opacity: 0.6; cursor: not-allowed; margin-top: 0;">{{ cita.estado === 'Completada' ? 'Cita Completada' : 'Cita Cancelada' }}</button>
             </div>
           </div>
 
-          <div
-            *ngIf="!citasConsultaHoy.length"
-            style="background: white; border: 1px dashed #cbd5e1; border-radius: 1rem; padding: 2.25rem 1.5rem; text-align: center; margin-top: 1.25rem; color: #64748b;">
-            <p style="margin: 0 0 1rem 0; font-size: 0.98rem;">
-              {{ permisos.esAdmin && verTodasCitasConsulta ? 'No hay citas registradas para hoy en la clínica.' : 'No tienes citas asignadas para hoy.' }}
-            </p>
-            <button type="button" class="btn-outline" (click)="cambiarPestana('pacientes')">
-              Buscar un paciente sin cita en Directorio
-            </button>
+          <div *ngIf="!citasConsultaHoy.length" style="background: white; border: 1px dashed #cbd5e1; border-radius: 1rem; padding: 2.25rem 1.5rem; text-align: center; margin-top: 1.25rem; color: #64748b;">
+            <p style="margin: 0 0 1rem 0;">{{ permisos.esAdmin && verTodasCitasConsulta ? 'No hay citas registradas para hoy.' : 'No tienes citas asignadas para hoy.' }}</p>
+            <button type="button" class="btn-outline" (click)="cambiarPestana('pacientes')">Buscar un paciente sin cita en Directorio</button>
           </div>
         </div>
 
@@ -463,22 +289,18 @@
           <div class="receta-actions no-print" style="margin-bottom: 1.5rem; display: flex; gap: 1rem;">
             <button class="btn-outline" (click)="terminarConsulta()">← Cambiar Paciente</button>
             <div style="display: flex; gap: 0.5rem; margin-left: auto;">
-              <button class="btn-success" (click)="guardarConsultaCompleta()">
-                {{ isOffline ? 'Guardar Localmente (Sin Internet)' : 'Guardar Expediente y Completar Cita' }}
-              </button>
+              <button class="btn-success" (click)="guardarConsultaCompleta()">{{ isOffline ? 'Guardar Localmente (Sin Internet)' : 'Guardar Expediente y Completar Cita' }}</button>
               <button class="btn-primary" (click)="imprimirReceta()">Imprimir Receta</button>
             </div>
           </div>
 
           <div class="consulta-workarea">
-            <!-- PANEL LATERAL IZQUIERDO: ANTECEDENTES + CONSULTAS Y RECETAS ANTERIORES -->
             <aside class="historial-lateral no-print">
               <h3>📋 Antecedentes Clínicos</h3>
               <div style="margin-bottom: 1rem; padding: 0.8rem; background: #fef2f2; border: 1px solid #fca5a5; border-radius: 0.5rem;">
                 <strong style="color: #dc2626; font-size: 0.85rem; display: block;">🚨 ALERGIAS DESTACADAS:</strong>
                 <span style="color: #b91c1c; font-weight: 800; font-size: 1rem;">{{ pacienteEnConsulta.alergias || 'Ninguna' }}</span>
               </div>
-
               <div class="historial-section" style="margin-bottom: 1rem;">
                 <h4>Sección 1: Identificación</h4>
                 <ul>
@@ -488,7 +310,6 @@
                   <li><strong>Emergencia:</strong> {{ pacienteEnConsulta.contactoEmergencia || 'No registrado' }}</li>
                 </ul>
               </div>
-
               <div class="historial-section" style="margin-bottom: 1rem;">
                 <h4>Sección 2: Antecedentes</h4>
                 <ul>
@@ -497,40 +318,23 @@
                   <li><strong>No Patológicos:</strong> {{ pacienteEnConsulta.antecedentesNoPatologicos || 'Negados' }}</li>
                 </ul>
               </div>
-
-              <!-- CONSULTAS Y RECETAS ANTERIORES DEL PACIENTE -->
               <div class="historial-section">
                 <h4>Consultas y Recetas Previas ({{ historialPacienteActual.length }})</h4>
                 <div *ngIf="historialPacienteActual.length" style="display: flex; flex-direction: column; gap: 0.55rem; max-height: 360px; overflow-y: auto; margin-top: 0.5rem;">
-                  <div
-                    *ngFor="let h of historialPacienteActual"
-                    (click)="abrirDetalleConsulta(h)"
-                    style="cursor: pointer; padding: 0.6rem; border-radius: 0.55rem; background: #f8fafc; border: 1px solid #e2e8f0;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.35rem;">
-                      <strong style="font-size: 0.82rem; color: #0f172a;">
-                        <span *ngIf="h.pendienteSync" title="Esperando internet">⏳ </span>
-                        {{ h.fechaConsultaSegura | date:'shortDate' }}
-                      </strong>
-                      <span *ngIf="h.codigoCIE10" style="font-size: 0.7rem; background: #dbeafe; color: #1d4ed8; padding: 1px 5px; border-radius: 4px; font-weight: 700;">
-                        {{ h.codigoCIE10 }}
-                      </span>
+                  <div *ngFor="let h of historialPacienteActual" (click)="abrirDetalleConsulta(h)" style="cursor: pointer; padding: 0.6rem; border-radius: 0.55rem; background: #f8fafc; border: 1px solid #e2e8f0;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                      <strong style="font-size: 0.82rem; color: #0f172a;"><span *ngIf="h.pendienteSync">⏳ </span>{{ h.fechaConsultaSegura | date:'shortDate' }}</strong>
+                      <span *ngIf="h.codigoCIE10" style="font-size: 0.7rem; background: #dbeafe; color: #1d4ed8; padding: 1px 5px; border-radius: 4px; font-weight: 700;">{{ h.codigoCIE10 }}</span>
                     </div>
-                    <div style="font-size: 0.82rem; font-weight: 700; color: #be123c; margin-top: 2px;">
-                      {{ h.diagnostico }}
-                    </div>
-                    <div *ngIf="h.recetaMedicamentos" style="margin-top: 4px; padding: 0.35rem 0.45rem; background: #ecfdf5; border-radius: 4px; font-size: 0.75rem; color: #065f46; white-space: pre-line; max-height: 60px; overflow: hidden;">
-                      <strong>Rp:</strong> {{ h.recetaMedicamentos }}
-                    </div>
-                    <small style="display: block; margin-top: 4px; color: #2563eb; font-weight: 600;">
-                      Ver receta completa →
-                    </small>
+                    <div style="font-size: 0.82rem; font-weight: 700; color: #be123c; margin-top: 2px;">{{ h.diagnostico }}</div>
+                    <div *ngIf="h.recetaMedicamentos" style="margin-top: 4px; padding: 0.35rem 0.45rem; background: #ecfdf5; border-radius: 4px; font-size: 0.75rem; color: #065f46; white-space: pre-line; max-height: 60px; overflow: hidden;"><strong>Rp:</strong> {{ h.recetaMedicamentos }}</div>
+                    <small style="display: block; margin-top: 4px; color: #2563eb; font-weight: 600;">Ver receta completa →</small>
                   </div>
                 </div>
                 <p *ngIf="!historialPacienteActual.length" style="font-size: 0.8rem; color: #94a3b8;">Primera consulta del paciente.</p>
               </div>
             </aside>
 
-            <!-- DOCUMENTO DERECHO: NOTA MÉDICA Y RECETA -->
             <div class="receta-document-wrapper">
               <div class="receta-document">
                 <div class="receta-header">
@@ -550,18 +354,14 @@
                     <p>Fecha: <strong>{{ fechaHoy }}</strong></p>
                   </div>
                 </div>
-
                 <hr class="divider">
-
                 <div class="receta-patient-info">
                   <div class="info-group flex-2"><label>Paciente:</label><input type="text" class="clean-input" [value]="pacienteEnConsulta.nombreCompleto" readonly></div>
                   <div class="info-group"><label>CURP:</label><input type="text" class="clean-input text-center" [value]="pacienteEnConsulta.curp" readonly></div>
                   <div class="info-group"><label>Edad:</label><input type="text" class="clean-input text-center" [value]="pacienteEnConsulta.edad + ' años'" readonly></div>
                   <div class="info-group"><label>Sexo:</label><input type="text" class="clean-input text-center" [value]="pacienteEnConsulta.sexo" readonly></div>
                 </div>
-
                 <hr class="divider">
-
                 <div class="receta-body">
                   <div class="vitals-column">
                     <h4 style="margin: 0; color: #1e293b; font-size: 0.9rem; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px;">Signos Vitales (S.V.)</h4>
@@ -572,71 +372,31 @@
                     <div class="vital-row"><label>Peso (kg):</label><input type="number" step="0.1" class="line-input" [(ngModel)]="signosVitales.peso" (input)="calcularIMC()" placeholder="75.0"></div>
                     <div class="vital-row"><label>Talla (m):</label><input type="number" step="0.01" class="line-input" [(ngModel)]="signosVitales.talla" (input)="calcularIMC()" placeholder="1.75"></div>
                     <div class="vital-row"><label>IMC:</label><input type="number" class="line-input font-bold" [ngModel]="signosVitales.imc" readonly placeholder="Auto"></div>
-                    <div class="vital-row" style="margin-top: 0.5rem;">
-                      <label style="color: #dc2626;">Alergias:</label>
-                      <input type="text" class="line-input text-red font-bold" [(ngModel)]="pacienteEnConsulta.alergias">
-                    </div>
+                    <div class="vital-row" style="margin-top: 0.5rem;"><label style="color: #dc2626;">Alergias:</label><input type="text" class="line-input text-red font-bold" [(ngModel)]="pacienteEnConsulta.alergias"></div>
                   </div>
-
                   <div class="treatment-column">
-                    <div class="treatment-section no-print">
-                      <label>Sección 3 — Motivo de la Consulta (Padecimiento Actual):</label>
-                      <input type="text" class="clean-input" [(ngModel)]="signosVitales.motivoConsulta" placeholder="Describa el motivo de la consulta...">
-                    </div>
-
-                    <div class="treatment-section no-print">
-                      <label>Sección 4 — Exploración Física (Hallazgos clínicos):</label>
-                      <textarea class="clean-textarea auto-resize" [(ngModel)]="signosVitales.exploracionFisica" placeholder="Paciente consciente, orientado, hidratado..."></textarea>
-                    </div>
-
+                    <div class="treatment-section no-print"><label>Sección 3 — Motivo de la Consulta:</label><input type="text" class="clean-input" [(ngModel)]="signosVitales.motivoConsulta" placeholder="Describa el motivo..."></div>
+                    <div class="treatment-section no-print"><label>Sección 4 — Exploración Física:</label><textarea class="clean-textarea auto-resize" [(ngModel)]="signosVitales.exploracionFisica" placeholder="Paciente consciente, orientado..."></textarea></div>
                     <div style="display: flex; gap: 1rem;">
-                      <div class="treatment-section" style="flex: 3;">
-                        <label>Sección 5 — Diagnóstico Clínico:</label>
-                        <input type="text" class="clean-input font-bold" [(ngModel)]="signosVitales.diagnostico" placeholder="Ej. Faringoamigdalitis aguda">
-                      </div>
-                      <div class="treatment-section" style="flex: 1;">
-                        <label>Código CIE-10:</label>
-                        <input type="text" class="clean-input text-center font-bold" [(ngModel)]="signosVitales.codigoCIE10" placeholder="Ej. J03.9">
-                      </div>
+                      <div class="treatment-section" style="flex: 3;"><label>Sección 5 — Diagnóstico Clínico:</label><input type="text" class="clean-input font-bold" [(ngModel)]="signosVitales.diagnostico" placeholder="Ej. Faringoamigdalitis aguda"></div>
+                      <div class="treatment-section" style="flex: 1;"><label>Código CIE-10:</label><input type="text" class="clean-input text-center font-bold" [(ngModel)]="signosVitales.codigoCIE10" placeholder="J03.9"></div>
                     </div>
-
-                    <div class="treatment-section">
-                      <label>Plan Terapéutico e Indicaciones:</label>
-                      <textarea class="clean-textarea auto-resize" [(ngModel)]="signosVitales.planTerapeutico" placeholder="Reposo, dieta, cuidados generales..."></textarea>
-                    </div>
-
+                    <div class="treatment-section"><label>Plan Terapéutico e Indicaciones:</label><textarea class="clean-textarea auto-resize" [(ngModel)]="signosVitales.planTerapeutico" placeholder="Reposo, dieta, cuidados generales..."></textarea></div>
                     <div class="treatment-section">
                       <h3 style="margin: 0.5rem 0 0 0; border-bottom: 1px solid black; display: inline-block; font-size: 1rem;">Rp. RECETA DE MEDICAMENTOS ACTIVOS</h3>
-                      <textarea class="clean-textarea medium-area" [(ngModel)]="signosVitales.recetaMedicamentos" placeholder="1. Medicamento, dosis, vía de administración y periodicidad..."></textarea>
+                      <textarea class="clean-textarea medium-area" [(ngModel)]="signosVitales.recetaMedicamentos" placeholder="1. Medicamento, dosis, vía y periodicidad..."></textarea>
                     </div>
-
-                    <div class="treatment-section">
-                      <label>Estudios Auxiliares Solicitados:</label>
-                      <input type="text" class="clean-input" [(ngModel)]="signosVitales.estudiosAuxiliares" placeholder="Biometría hemática, Rayos X, o Ninguno">
-                    </div>
+                    <div class="treatment-section"><label>Estudios Auxiliares Solicitados:</label><input type="text" class="clean-input" [(ngModel)]="signosVitales.estudiosAuxiliares" placeholder="Biometría hemática, Rayos X, o Ninguno"></div>
                   </div>
                 </div>
-
-                <!-- PIE DE RECETA: BOTÓN A VENTANITA DE PRÓXIMA CITA + TEXTO LIMPIO AL IMPRIMIR -->
                 <div class="receta-footer">
                   <div class="footer-left">
                     <div class="no-print">
-                      <button
-                        *ngIf="!signosVitales.fechaProximaCita"
-                        type="button"
-                        class="btn-open-followup"
-                        (click)="abrirModalProximaCita()">
-                        Programar próxima cita
-                      </button>
-
+                      <button *ngIf="!signosVitales.fechaProximaCita" type="button" class="btn-open-followup" (click)="abrirModalProximaCita()">Programar próxima cita</button>
                       <div *ngIf="signosVitales.fechaProximaCita" class="followup-selected-box">
                         <div>
                           <small>Próxima cita programada</small>
-                          <strong>
-                            {{ formatearFechaCorta(signosVitales.fechaProximaCita) }} ·
-                            {{ formatearHora24A12(signosVitales.horaProximaCita) }}
-                            ({{ signosVitales.duracionProximaCita === 120 ? '2 horas' : signosVitales.duracionProximaCita === 60 ? '1 hora' : '30 min' }})
-                          </strong>
+                          <strong>{{ formatearFechaCorta(signosVitales.fechaProximaCita) }} · {{ formatearHora24A12(signosVitales.horaProximaCita) }} ({{ signosVitales.duracionProximaCita === 120 ? '2 horas' : signosVitales.duracionProximaCita === 60 ? '1 hora' : '30 min' }})</strong>
                         </div>
                         <div class="followup-actions">
                           <button type="button" class="btn-small" (click)="abrirModalProximaCita()">Cambiar</button>
@@ -644,18 +404,11 @@
                         </div>
                       </div>
                     </div>
-
-                    <!-- Solo al imprimir la receta -->
                     <div *ngIf="signosVitales.fechaProximaCita" class="only-print-followup">
-                      <strong>Próxima cita:</strong>
-                      {{ formatearFechaCorta(signosVitales.fechaProximaCita) }} a las {{ formatearHora24A12(signosVitales.horaProximaCita) }}
+                      <strong>Próxima cita:</strong> {{ formatearFechaCorta(signosVitales.fechaProximaCita) }} a las {{ formatearHora24A12(signosVitales.horaProximaCita) }}
                     </div>
                   </div>
-
-                  <div class="footer-right signature-area" style="margin-left: auto;">
-                    <hr>
-                    <p>{{ doctorActual.nombre }} — Firma</p>
-                  </div>
+                  <div class="footer-right signature-area" style="margin-left: auto;"><hr><p>{{ doctorActual.nombre }} — Firma</p></div>
                 </div>
               </div>
             </div>
@@ -663,323 +416,54 @@
         </div>
       </div>
 
-      <!-- ================= VISTA 4: HISTORIAL ================= -->
-      <div *ngIf="activeTab === 'historial' && permisos.verHistorial" class="view-historial fade-in">
-        <div class="toolbar">
-          <div style="display: flex; gap: 1rem; align-items: center;">
-            <label style="font-weight: 600;">Filtrar por Fecha:</label>
-            <input #filtroFecha type="date" class="form-input" style="width: auto;" (change)="filtrarHistorial(filtroFecha.value)">
-            <button class="btn-outline" (click)="filtroFecha.value = ''; filtrarHistorial('')">Mostrar Todas</button>
-          </div>
-          <button class="btn-outline" (click)="exportarHistorialCSV()">Exportar CSV</button>
-        </div>
+      <!-- ================= VISTAS 4, 5, 6 Y 7: COMPONENTES MODULARES ================= -->
+      <app-tab-historial
+        *ngIf="activeTab === 'historial' && permisos.verHistorial"
+        [consultasRealizadas]="consultasRealizadas"
+        [nombreDoctorDefault]="doctorActual.nombre"
+        [fechaHoyISO]="fechaHoyISO"
+        (verDetalleConsulta)="abrirDetalleConsulta($event)">
+      </app-tab-historial>
 
-        <div class="recent-section table-scroll" style="padding: 0;">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Fecha</th>
-                <th>Paciente Atendido</th>
-                <th>Médico</th>
-                <th>Diagnóstico (CIE-10)</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let con of consultasFiltradas" [class.row-pending-sync]="con.pendienteSync">
-                <td><strong>{{ con.fechaConsultaSegura | date:'shortDate' }}</strong></td>
-                <td><strong>{{ con.pacienteNombre }}</strong></td>
-                <td>{{ con.nombreDoctor || doctorActual.nombre }}</td>
-                <td>
-                  <span style="color: #be123c; font-weight: 600;">{{ con.diagnostico }}</span>
-                  <span *ngIf="con.codigoCIE10" style="margin-left: 6px; background: #e0e7ff; color: #1d4ed8; padding: 2px 6px; border-radius: 4px; font-size: 0.8rem; font-weight: bold;">{{ con.codigoCIE10 }}</span>
-                </td>
-                <td>
-                  <span *ngIf="con.pendienteSync" class="sync-chip pending" title="Guardado en este dispositivo. Se subirá automáticamente al recuperar el internet.">
-                    <span class="clock-pulse">⏳</span> Esperando internet
-                  </span>
-                  <span *ngIf="!con.pendienteSync" class="sync-chip synced">
-                    En la nube
-                  </span>
-                </td>
-                <td><button class="btn-detalle" (click)="abrirDetalleConsulta(con)">Ver Expediente</button></td>
-              </tr>
-              <tr *ngIf="!consultasFiltradas.length"><td colspan="6" style="text-align:center; padding: 2rem;">No hay consultas registradas.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <app-tab-pacientes
+        *ngIf="activeTab === 'pacientes' && permisos.verPacientes"
+        [directorioPacientes]="directorioPacientes"
+        [puedeConsultar]="permisos.verConsulta"
+        [puedeEliminar]="permisos.eliminarPacientes"
+        [isOffline]="isOffline"
+        [abrirNuevoAlEntrar]="abrirNuevoPacienteAlEntrar"
+        (modalNuevoConsumido)="abrirNuevoPacienteAlEntrar = false"
+        (datosActualizados)="cargarDatosReales()"
+        (verExpediente)="abrirExpedientePaciente($event)"
+        (iniciarConsulta)="iniciarConsultaDesdePaciente($event)">
+      </app-tab-pacientes>
 
-      <!-- ================= VISTA 5: PACIENTES ================= -->
-      <div *ngIf="activeTab === 'pacientes' && permisos.verPacientes" class="view-pacientes fade-in">
-        <div class="toolbar" style="justify-content: space-between;">
-          <input type="text" [(ngModel)]="terminoBusquedaPaciente" (input)="filtrarPacientes()" placeholder="Buscar por nombre, apellidos, CURP o teléfono..." class="search-input" style="max-width: 450px; width: 100%;">
-          <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
-            <div class="view-toggle">
-              <button [class.active]="vistaPacientes === 'tarjetas'" (click)="vistaPacientes = 'tarjetas'">⊞ Tarjetas</button>
-              <button [class.active]="vistaPacientes === 'lista'" (click)="vistaPacientes = 'lista'">☰ Lista</button>
-            </div>
-            <button class="btn-primary" (click)="abrirModalNuevoPaciente()">+ Nuevo Expediente de Paciente</button>
-          </div>
-        </div>
+      <app-tab-inventario
+        *ngIf="activeTab === 'inventario' && permisos.verInventario"
+        [inventario]="inventario"
+        [puedeEditar]="permisos.editarInventario"
+        [puedeBorrar]="permisos.borrarInventario"
+        [isOffline]="isOffline"
+        (datosActualizados)="cargarDatosReales()">
+      </app-tab-inventario>
 
-        <!-- MODO TARJETAS -->
-        <div class="pacientes-grid" *ngIf="vistaPacientes === 'tarjetas'">
-          <div class="paciente-card" *ngFor="let paciente of pacientesFiltrados">
-            <div class="card-header">
-              <div class="avatar">👤</div>
-              <div>
-                <h4>{{ paciente.nombreCompleto }}</h4>
-                <p>CURP: <strong>{{ paciente.curp }}</strong> | Tel: {{ paciente.telefono || 'S/N' }}</p>
-              </div>
-            </div>
-            <div class="card-body">
-              <p><strong>Alergias:</strong> <span [ngClass]="{'text-red': paciente.alergias && paciente.alergias !== 'Ninguna'}">{{ paciente.alergias }}</span></p>
-              <p><strong>Sexo:</strong> {{ paciente.sexo }} | <strong>Edad:</strong> {{ paciente.edad }} años</p>
-              <p><strong>Ant. Heredo-Fam:</strong> {{ paciente.antecedentesHeredoFamiliares || 'Negados' }}</p>
-              <p><strong>Ant. Patológicos:</strong> {{ paciente.antecedentesPatologicos || 'Negados' }}</p>
-              <p><strong>Emergencia:</strong> {{ paciente.contactoEmergencia || 'No especificado' }}</p>
-            </div>
-            <div style="display:flex; gap:0.45rem; margin-top: 1rem; flex-wrap: wrap;">
-              <button class="btn-outline" style="flex: 1; padding: 0.4rem; margin-top: 0; background: #f0f9ff; color: #0369a1; border-color: #bae6fd;" (click)="abrirExpedientePaciente(paciente)">Expediente</button>
-              <button *ngIf="permisos.verConsulta" class="btn-primary" style="flex: 1; padding: 0.4rem;" (click)="iniciarConsultaDesdePaciente(paciente)">Consultar</button>
-              <button class="btn-outline" style="padding: 0.4rem 0.7rem; margin-top: 0;" (click)="abrirModalEditarPaciente(paciente)">✏️</button>
-              <button *ngIf="permisos.eliminarPacientes" class="btn-outline" style="padding: 0.4rem 0.7rem; margin-top: 0; color: #dc2626; border-color: #fca5a5;" (click)="borrarPaciente(paciente.id)">🗑️</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- MODO LISTA -->
-        <div class="recent-section table-scroll" *ngIf="vistaPacientes === 'lista'" style="padding: 0;">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Paciente</th>
-                <th>CURP</th>
-                <th>Teléfono</th>
-                <th>Edad / Sexo</th>
-                <th>Alergias</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let paciente of pacientesFiltrados">
-                <td><strong>{{ paciente.nombreCompleto }}</strong></td>
-                <td>{{ paciente.curp }}</td>
-                <td>{{ paciente.telefono || 'S/N' }}</td>
-                <td>{{ paciente.edad }} años · {{ paciente.sexo }}</td>
-                <td>
-                  <span [ngClass]="{'text-red': paciente.alergias && paciente.alergias !== 'Ninguna'}">{{ paciente.alergias }}</span>
-                </td>
-                <td>
-                  <div class="table-actions">
-                    <button class="btn-small" style="background: #f0f9ff; color: #0369a1; font-weight: 600;" (click)="abrirExpedientePaciente(paciente)">Expediente</button>
-                    <button *ngIf="permisos.verConsulta" class="btn-small" style="background: #eff6ff; color: #2563eb; font-weight: 600;" (click)="iniciarConsultaDesdePaciente(paciente)">Consultar</button>
-                    <button class="btn-small" (click)="abrirModalEditarPaciente(paciente)">Editar</button>
-                    <button *ngIf="permisos.eliminarPacientes" class="btn-small" style="color: #dc2626;" (click)="borrarPaciente(paciente.id)">🗑️</button>
-                  </div>
-                </td>
-              </tr>
-              <tr *ngIf="!pacientesFiltrados.length"><td colspan="6" style="text-align:center; padding: 2rem;">No hay pacientes registrados.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- ================= VISTA 6: INVENTARIO ================= -->
-      <div *ngIf="activeTab === 'inventario' && permisos.verInventario" class="view-inventario fade-in">
-        <div class="toolbar">
-          <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
-            <input type="text" placeholder="Buscar insumo..." class="search-input" (input)="buscarInventario($event)">
-            <select class="form-input" style="width: auto; padding: 0.5rem;" [value]="criterioOrdenInventario" (change)="ordenarInventario($event)">
-              <option value="defecto">Ordenar por...</option>
-              <option value="mayor">Mayor a Menor stock</option>
-              <option value="menor">Menor a Mayor stock</option>
-              <option value="critico">Mostrar Críticos primero</option>
-            </select>
-          </div>
-          <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
-            <div class="view-toggle">
-              <button [class.active]="vistaInventario === 'tarjetas'" (click)="vistaInventario = 'tarjetas'">⊞ Tarjetas</button>
-              <button [class.active]="vistaInventario === 'lista'" (click)="vistaInventario = 'lista'">☰ Lista</button>
-            </div>
-            <button *ngIf="permisos.editarInventario" class="btn-primary" (click)="abrirModalNuevoProducto()">+ Agregar Insumo</button>
-            <span *ngIf="!permisos.editarInventario" style="font-size: 0.82rem; color: #64748b; background: #f1f5f9; padding: 0.4rem 0.75rem; border-radius: 999px; font-weight: 600;">Solo consulta</span>
-          </div>
-        </div>
-
-        <!-- MODO TARJETAS -->
-        <div class="inventory-grid" *ngIf="vistaInventario === 'tarjetas'">
-          <div class="inventory-card" *ngFor="let item of inventarioFiltrado" [ngClass]="{'critical': item.estado === 'Crítico'}">
-            <div class="card-head"><h4>{{ item.nombreProducto }}</h4><span class="icon">💊</span></div>
-            <div class="card-body">
-              <h2 class="qty">{{ item.cantidad }} <small>{{ item.unidad }}</small></h2>
-              <p class="status" [class.alert]="item.estado === 'Crítico'">Estado: {{ item.estado }}</p>
-              <small *ngIf="item.fechaCaducidad" style="color: #64748b;">Caducidad: {{ item.fechaCaducidad | date:'shortDate' }}</small>
-            </div>
-            <div class="card-actions" *ngIf="permisos.editarInventario || permisos.borrarInventario">
-              <button *ngIf="permisos.editarInventario" class="btn-small" (click)="abrirModalEditarProducto(item)">Editar</button>
-              <button *ngIf="permisos.borrarInventario" class="btn-small" style="color: #dc2626;" (click)="borrarProducto(item.id)">Borrar</button>
-            </div>
-          </div>
-          <p *ngIf="!inventarioFiltrado.length" style="color: #64748b; margin-top: 2rem;">No hay insumos registrados en el inventario.</p>
-        </div>
-
-        <!-- MODO LISTA -->
-        <div class="recent-section table-scroll" *ngIf="vistaInventario === 'lista'" style="padding: 0;">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Insumo / Medicamento</th>
-                <th>Stock</th>
-                <th>Estado</th>
-                <th>Caducidad</th>
-                <th *ngIf="permisos.editarInventario || permisos.borrarInventario">Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let item of inventarioFiltrado" [style.background]="item.estado === 'Crítico' ? '#fef2f2' : ''">
-                <td><strong>{{ item.nombreProducto }}</strong></td>
-                <td><strong>{{ item.cantidad }}</strong> <small style="color: #64748b;">{{ item.unidad }}</small></td>
-                <td>
-                  <span class="status-pill" [ngClass]="item.estado === 'Crítico' ? 'pill-critico' : 'pill-optimo'">
-                    {{ item.estado }}
-                  </span>
-                </td>
-                <td>{{ item.fechaCaducidad ? (item.fechaCaducidad | date:'shortDate') : 'Sin fecha' }}</td>
-                <td *ngIf="permisos.editarInventario || permisos.borrarInventario">
-                  <div class="table-actions">
-                    <button *ngIf="permisos.editarInventario" class="btn-small" (click)="abrirModalEditarProducto(item)">Editar</button>
-                    <button *ngIf="permisos.borrarInventario" class="btn-small" style="color: #dc2626;" (click)="borrarProducto(item.id)">Borrar</button>
-                  </div>
-                </td>
-              </tr>
-              <tr *ngIf="!inventarioFiltrado.length"><td colspan="5" style="text-align:center; padding: 2rem;">No hay insumos registrados en el inventario.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- ================= VISTA 7: PERSONAL MÉDICO (SOLO ADMIN) ================= -->
-      <div *ngIf="activeTab === 'personal' && permisos.verPersonal" class="view-personal fade-in">
-        <div class="toolbar" style="justify-content: space-between;">
-          <h3 style="margin: 0; color: #475569;">Especialistas y Recepcionistas ({{ listaPersonal.length }})</h3>
-          <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
-            <div class="view-toggle">
-              <button [class.active]="vistaPersonal === 'tarjetas'" (click)="vistaPersonal = 'tarjetas'">⊞ Tarjetas</button>
-              <button [class.active]="vistaPersonal === 'lista'" (click)="vistaPersonal = 'lista'">☰ Lista</button>
-            </div>
-            <button class="btn-primary" (click)="abrirModalNuevoPersonal()">+ Registrar Personal</button>
-          </div>
-        </div>
-
-        <!-- MODO TARJETAS -->
-        <div class="staff-list" *ngIf="vistaPersonal === 'tarjetas'">
-          <div class="staff-card" *ngFor="let user of listaPersonal" [style.opacity]="user.estado === 'Suspendido' ? '0.7' : '1'" [style.border-top]="'4px solid ' + (user.colorAgenda || '#2563eb')">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
-              <div style="display: flex; align-items: center; gap: 1rem;">
-                <div style="width: 48px; height: 48px; border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem;" [style.background-color]="user.colorAgenda || '#2563eb'">
-                  {{ user.rol === 'Doctor' ? '👨‍⚕️' : '💼' }}
-                </div>
-                <div>
-                  <h4 style="margin: 0; font-size: 1.1rem; color: #1e293b;">{{ user.nombre }}</h4>
-                  <span style="font-size: 0.8rem; background: #eff6ff; color: #2563eb; padding: 2px 8px; border-radius: 1rem; font-weight: 600;">{{ user.rol }}</span>
-                </div>
-              </div>
-              <span
-                style="font-size: 0.75rem; padding: 3px 9px; border-radius: 1rem; font-weight: 700;"
-                [style.background]="user.estado === 'Suspendido' ? '#fee2e2' : '#d1fae5'"
-                [style.color]="user.estado === 'Suspendido' ? '#b91c1c' : '#065f46'">
-                {{ user.estado || 'Activo' }}
-              </span>
-            </div>
-            <p style="margin: 0.3rem 0; font-size: 0.9rem; color: #475569;">📧 {{ user.correo }}</p>
-            <p style="margin: 0.3rem 0; font-size: 0.9rem; color: #475569;">📞 {{ user.telefono || 'Sin teléfono' }}</p>
-            <p *ngIf="user.estudios" style="margin: 0.3rem 0; font-size: 0.9rem; color: #475569;">🎓 {{ user.estudios }}</p>
-            <p *ngIf="user.cedulaProfesional" style="margin: 0.3rem 0; font-size: 0.85rem; color: #059669; font-weight: 600;">Cédula: {{ user.cedulaProfesional }}</p>
-
-            <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
-              <button class="btn-outline w-100" style="padding: 0.4rem; margin-top: 0;" (click)="abrirModalEditarPersonal(user)">Editar</button>
-              <button
-                *ngIf="user.estado !== 'Suspendido'"
-                class="btn-outline w-100"
-                style="padding: 0.4rem; margin-top: 0; color: #d97706; border-color: #fcd34d;"
-                (click)="suspenderPersonal(user)">
-                Suspender
-              </button>
-              <button
-                *ngIf="user.estado === 'Suspendido'"
-                class="btn-success w-100"
-                style="padding: 0.4rem;"
-                (click)="activarPersonal(user)">
-                Reactivar
-              </button>
-              <button
-                class="btn-outline"
-                style="padding: 0.4rem 0.75rem; margin-top: 0; color: #dc2626; border-color: #fca5a5;"
-                title="Eliminar usuario"
-                (click)="eliminarPersonal(user)">
-                🗑️
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- MODO LISTA -->
-        <div class="recent-section table-scroll" *ngIf="vistaPersonal === 'lista'" style="padding: 0;">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Nombre</th>
-                <th>Rol</th>
-                <th>Correo</th>
-                <th>Teléfono / Cédula</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let user of listaPersonal" [style.opacity]="user.estado === 'Suspendido' ? '0.65' : '1'">
-                <td>
-                  <span class="doctor-dot" [style.background-color]="user.colorAgenda || '#2563eb'"></span>
-                  <strong>{{ user.nombre }}</strong>
-                </td>
-                <td>{{ user.rol }}</td>
-                <td>{{ user.correo }}</td>
-                <td>{{ user.telefono || 'S/N' }}<span *ngIf="user.cedulaProfesional"> · Céd. {{ user.cedulaProfesional }}</span></td>
-                <td>
-                  <span class="status-pill" [ngClass]="user.estado === 'Suspendido' ? 'pill-critico' : 'pill-optimo'">
-                    {{ user.estado || 'Activo' }}
-                  </span>
-                </td>
-                <td>
-                  <div class="table-actions">
-                    <button class="btn-small" (click)="abrirModalEditarPersonal(user)">Editar</button>
-                    <button *ngIf="user.estado !== 'Suspendido'" class="btn-small" style="color: #d97706;" (click)="suspenderPersonal(user)">Suspender</button>
-                    <button *ngIf="user.estado === 'Suspendido'" class="btn-small" style="color: #059669;" (click)="activarPersonal(user)">Reactivar</button>
-                    <button class="btn-small" style="color: #dc2626;" title="Eliminar" (click)="eliminarPersonal(user)">🗑️</button>
-                  </div>
-                </td>
-              </tr>
-              <tr *ngIf="!listaPersonal.length"><td colspan="6" style="text-align:center; padding: 2rem;">No hay personal registrado.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <app-tab-personal
+        *ngIf="activeTab === 'personal' && permisos.verPersonal"
+        [listaPersonal]="listaPersonal"
+        [paletaColoresAgenda]="paletaColoresAgenda"
+        [isOffline]="isOffline"
+        (datosActualizados)="cargarDatosReales()">
+      </app-tab-personal>
 
     </div>
   </main>
 
-  <!-- ================= MODALES ================= -->
+  <!-- ================= MODALES COMPARTIDOS ================= -->
 
-  <!-- MODAL: DETALLE DE CITA (TELÉFONO, LLAMAR, WHATSAPP GRATIS, NOTAS, CANCELACIÓN Y EXPEDIENTE) -->
+  <!-- MODAL: DETALLE DE CITA -->
   <div class="modal-overlay" *ngIf="mostrarModalDetalleCita">
     <div class="modal-content fade-in-fast" style="max-width: 540px; max-height: 92vh; overflow-y: auto;">
-      <div class="modal-header">
-        <h2>Detalle de la Cita</h2>
-        <button class="close-btn" (click)="mostrarModalDetalleCita = false">×</button>
-      </div>
+      <div class="modal-header"><h2>Detalle de la Cita</h2><button class="close-btn" (click)="mostrarModalDetalleCita = false">×</button></div>
       <div class="modal-body" *ngIf="citaSeleccionada">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.9rem; margin-bottom: 1rem;">
           <div>
@@ -987,143 +471,70 @@
             <h3 style="margin: 0.15rem 0; color: #0f172a;">{{ citaSeleccionada.pacienteNombre }}</h3>
             <small style="color: #475569;">CURP: {{ citaSeleccionada.curpPaciente || 'No registrada' }}</small>
           </div>
-          <span
-            style="font-size: 0.78rem; padding: 4px 10px; border-radius: 999px; font-weight: 700;"
+          <span style="font-size: 0.78rem; padding: 4px 10px; border-radius: 999px; font-weight: 700;"
             [style.background]="citaSeleccionada.estado === 'Completada' ? '#d1fae5' : citaSeleccionada.estado === 'Cancelada' ? '#fee2e2' : citaSeleccionada.estado === 'Pendiente' ? '#fef3c7' : '#dbeafe'"
             [style.color]="citaSeleccionada.estado === 'Completada' ? '#065f46' : citaSeleccionada.estado === 'Cancelada' ? '#b91c1c' : citaSeleccionada.estado === 'Pendiente' ? '#92400e' : '#1d4ed8'">
             {{ citaSeleccionada.estado }}
           </span>
         </div>
 
-        <!-- CONTACTO RÁPIDO: TELÉFONO + LLAMAR + WHATSAPP GRATIS -->
         <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 0.75rem; padding: 0.9rem; margin-bottom: 1rem;">
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
             <div>
               <small style="color: #166534; font-weight: 700; display: block;">Teléfono de contacto del paciente</small>
-              <strong style="font-size: 1.1rem; color: #0f172a;">
-                {{ obtenerTelefonoCita(citaSeleccionada) || 'Sin teléfono registrado' }}
-              </strong>
+              <strong style="font-size: 1.1rem; color: #0f172a;">{{ obtenerTelefonoCita(citaSeleccionada) || 'Sin teléfono registrado' }}</strong>
             </div>
-            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;" *ngIf="obtenerTelefonoCita(citaSeleccionada)">
-              <a
-                [href]="'tel:' + obtenerTelefonoCita(citaSeleccionada)"
-                style="display: inline-flex; align-items: center; gap: 0.35rem; background: #2563eb; color: white; padding: 0.5rem 0.9rem; border-radius: 0.5rem; font-weight: 700; font-size: 0.85rem; text-decoration: none;">
-                Llamar
-              </a>
-              <a
-                [href]="generarLinkWhatsAppCita(citaSeleccionada)"
-                target="_blank"
-                rel="noopener"
-                style="display: inline-flex; align-items: center; gap: 0.35rem; background: #16a34a; color: white; padding: 0.5rem 0.9rem; border-radius: 0.5rem; font-weight: 700; font-size: 0.85rem; text-decoration: none;">
-                WhatsApp
-              </a>
+            <div style="display: flex; gap: 0.5rem;" *ngIf="obtenerTelefonoCita(citaSeleccionada)">
+              <a [href]="'tel:' + obtenerTelefonoCita(citaSeleccionada)" style="background: #2563eb; color: white; padding: 0.5rem 0.9rem; border-radius: 0.5rem; font-weight: 700; font-size: 0.85rem; text-decoration: none;">Llamar</a>
+              <a [href]="generarLinkWhatsAppCita(citaSeleccionada)" target="_blank" rel="noopener" style="background: #16a34a; color: white; padding: 0.5rem 0.9rem; border-radius: 0.5rem; font-weight: 700; font-size: 0.85rem; text-decoration: none;">WhatsApp</a>
             </div>
           </div>
         </div>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; background: #f8fafc; padding: 0.85rem; border-radius: 0.65rem; margin-bottom: 1rem; font-size: 0.88rem;">
-          <div>
-            <small style="color: #64748b; display: block;">Fecha y Hora</small>
-            <strong>{{ citaSeleccionada.fechaHoraSegura | date:'medium' }}</strong>
-          </div>
-          <div>
-            <small style="color: #64748b; display: block;">Especialista</small>
-            <strong>
-              <span class="doctor-dot" [style.background-color]="citaSeleccionada.colorDoctor"></span>
-              {{ citaSeleccionada.nombreDoctor }}
-            </strong>
-          </div>
-          <div>
-            <small style="color: #64748b; display: block;">Folio</small>
-            <strong>{{ citaSeleccionada.folio || 'Pendiente de sincronizar' }}</strong>
-          </div>
-          <div>
-            <small style="color: #64748b; display: block;">Motivo de la Cita</small>
-            <strong>{{ citaSeleccionada.motivo }}</strong>
-          </div>
+          <div><small style="color: #64748b; display: block;">Fecha y Hora</small><strong>{{ citaSeleccionada.fechaHoraSegura | date:'medium' }}</strong></div>
+          <div><small style="color: #64748b; display: block;">Especialista</small><strong><span class="doctor-dot" [style.background-color]="citaSeleccionada.colorDoctor"></span>{{ citaSeleccionada.nombreDoctor }}</strong></div>
+          <div><small style="color: #64748b; display: block;">Folio</small><strong>{{ citaSeleccionada.folio || 'Pendiente' }}</strong></div>
+          <div><small style="color: #64748b; display: block;">Motivo</small><strong>{{ citaSeleccionada.motivo }}</strong></div>
         </div>
 
         <div style="margin-bottom: 0.9rem;">
-          <label style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 0.35rem;">
-            Notas de Recepción:
-          </label>
-          <div style="padding: 0.75rem; border-radius: 0.55rem; font-size: 0.88rem; background: #fffbeb; color: #92400e;">
-            {{ citaSeleccionada.notasRecepcion || 'Sin notas de recepción.' }}
-          </div>
+          <label style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 0.35rem;">Notas de Recepción:</label>
+          <div style="padding: 0.75rem; border-radius: 0.55rem; font-size: 0.88rem; background: #fffbeb; color: #92400e;">{{ citaSeleccionada.notasRecepcion || 'Sin notas de recepción.' }}</div>
         </div>
-
         <div *ngIf="citaSeleccionada.motivoCancelacion" style="margin-bottom: 1.15rem;">
-          <label style="font-size: 0.82rem; font-weight: 700; color: #b91c1c; display: block; margin-bottom: 0.35rem;">
-            Motivo de Cancelación:
-          </label>
-          <div style="padding: 0.75rem; border-radius: 0.55rem; font-size: 0.88rem; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca;">
-            {{ citaSeleccionada.motivoCancelacion }}
-          </div>
+          <label style="font-size: 0.82rem; font-weight: 700; color: #b91c1c; display: block; margin-bottom: 0.35rem;">Motivo de Cancelación:</label>
+          <div style="padding: 0.75rem; border-radius: 0.55rem; font-size: 0.88rem; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca;">{{ citaSeleccionada.motivoCancelacion }}</div>
         </div>
 
         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-          <button
-            class="btn-outline"
-            style="flex: 1; margin-top: 0;"
-            (click)="verExpedienteDesdeCita(citaSeleccionada)">
-            Ver Expediente
-          </button>
-          <button
-            *ngIf="citaSeleccionada.estado === 'Pendiente' && permisos.aceptarCitas && !citaSeleccionada.pendienteSync"
-            class="btn-success"
-            style="flex: 1;"
-            (click)="aceptarCita(citaSeleccionada)">
-            Aceptar Cita
-          </button>
-          <button
-            *ngIf="permisos.verConsulta && citaSeleccionada.estado !== 'Completada' && citaSeleccionada.estado !== 'Cancelada'"
-            class="btn-primary"
-            style="flex: 1;"
-            (click)="iniciarConsultaDesdeCita(citaSeleccionada)">
-            Iniciar Consulta
-          </button>
-          <button
-            *ngIf="!citaSeleccionada.pendienteSync && citaSeleccionada.estado !== 'Completada' && citaSeleccionada.estado !== 'Cancelada'"
-            class="btn-outline"
-            style="width: 100%; color: #d97706; border-color: #fcd34d;"
-            (click)="cancelarCita(citaSeleccionada)">
-            Cancelar Cita (dejar motivo)
-          </button>
+          <button class="btn-outline" style="flex: 1; margin-top: 0;" (click)="verExpedienteDesdeCita(citaSeleccionada)">Ver Expediente</button>
+          <button *ngIf="citaSeleccionada.estado === 'Pendiente' && permisos.aceptarCitas && !citaSeleccionada.pendienteSync" class="btn-success" style="flex: 1;" (click)="aceptarCita(citaSeleccionada)">Aceptar Cita</button>
+          <button *ngIf="permisos.verConsulta && citaSeleccionada.estado !== 'Completada' && citaSeleccionada.estado !== 'Cancelada'" class="btn-primary" style="flex: 1;" (click)="iniciarConsultaDesdeCita(citaSeleccionada)">Iniciar Consulta</button>
+          <button *ngIf="!citaSeleccionada.pendienteSync && citaSeleccionada.estado !== 'Completada' && citaSeleccionada.estado !== 'Cancelada'" class="btn-outline" style="width: 100%; color: #d97706; border-color: #fcd34d;" (click)="cancelarCita(citaSeleccionada)">Cancelar Cita (dejar motivo)</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: EXPEDIENTE DEL PACIENTE (OJEAR DATOS Y RECETAS ANTERIORES) -->
+  <!-- MODAL: EXPEDIENTE DEL PACIENTE -->
   <div class="modal-overlay" *ngIf="mostrarModalExpedientePaciente">
     <div class="modal-content fade-in-fast" style="max-width: 680px; max-height: 92vh; overflow-y: auto;">
-      <div class="modal-header">
-        <h2>Expediente del Paciente</h2>
-        <button class="close-btn" (click)="mostrarModalExpedientePaciente = false">×</button>
-      </div>
+      <div class="modal-header"><h2>Expediente del Paciente</h2><button class="close-btn" (click)="mostrarModalExpedientePaciente = false">×</button></div>
       <div class="modal-body" *ngIf="pacienteExpediente">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.9rem; margin-bottom: 1rem;">
           <div>
             <h3 style="margin: 0; color: #0f172a;">{{ pacienteExpediente.nombreCompleto }}</h3>
-            <p style="margin: 0.25rem 0 0 0; font-size: 0.86rem; color: #475569;">
-              CURP: <strong>{{ pacienteExpediente.curp }}</strong> · {{ pacienteExpediente.edad }} años · {{ pacienteExpediente.sexo }}
-            </p>
+            <p style="margin: 0.25rem 0 0 0; font-size: 0.86rem; color: #475569;">CURP: <strong>{{ pacienteExpediente.curp }}</strong> · {{ pacienteExpediente.edad }} años · {{ pacienteExpediente.sexo }}</p>
           </div>
-          <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;" *ngIf="pacienteExpediente.telefono">
-            <a [href]="'tel:' + pacienteExpediente.telefono" style="background: #2563eb; color: white; padding: 0.42rem 0.75rem; border-radius: 0.45rem; font-size: 0.82rem; font-weight: 700; text-decoration: none;">
-              {{ pacienteExpediente.telefono }}
-            </a>
-            <a [href]="generarLinkWhatsAppPaciente(pacienteExpediente)" target="_blank" rel="noopener" style="background: #16a34a; color: white; padding: 0.42rem 0.75rem; border-radius: 0.45rem; font-size: 0.82rem; font-weight: 700; text-decoration: none;">
-              WhatsApp
-            </a>
+          <div style="display: flex; gap: 0.45rem;" *ngIf="pacienteExpediente.telefono">
+            <a [href]="'tel:' + pacienteExpediente.telefono" style="background: #2563eb; color: white; padding: 0.42rem 0.75rem; border-radius: 0.45rem; font-size: 0.82rem; font-weight: 700; text-decoration: none;">{{ pacienteExpediente.telefono }}</a>
+            <a [href]="generarLinkWhatsAppPaciente(pacienteExpediente)" target="_blank" rel="noopener" style="background: #16a34a; color: white; padding: 0.42rem 0.75rem; border-radius: 0.45rem; font-size: 0.82rem; font-weight: 700; text-decoration: none;">WhatsApp</a>
           </div>
         </div>
-
         <div style="background: #fef2f2; border: 1px solid #fca5a5; border-radius: 0.6rem; padding: 0.7rem 0.9rem; margin-bottom: 1rem;">
-          <strong style="color: #dc2626; font-size: 0.84rem;">Alergias: </strong>
-          <span style="color: #991b1b; font-weight: 700;">{{ pacienteExpediente.alergias || 'Ninguna' }}</span>
+          <strong style="color: #dc2626; font-size: 0.84rem;">Alergias: </strong><span style="color: #991b1b; font-weight: 700;">{{ pacienteExpediente.alergias || 'Ninguna' }}</span>
         </div>
-
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; background: #f8fafc; padding: 0.85rem; border-radius: 0.65rem; margin-bottom: 1.25rem; font-size: 0.85rem; color: #334155;">
           <div><strong>Dirección:</strong> {{ pacienteExpediente.direccion || 'No registrada' }}</div>
           <div><strong>Emergencia:</strong> {{ pacienteExpediente.contactoEmergencia || 'No registrado' }}</div>
@@ -1131,46 +542,22 @@
           <div><strong>Ant. Patológicos:</strong> {{ pacienteExpediente.antecedentesPatologicos || 'Negados' }}</div>
           <div style="grid-column: 1 / -1;"><strong>Ant. No Patológicos:</strong> {{ pacienteExpediente.antecedentesNoPatologicos || 'Negados' }}</div>
         </div>
-
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
           <h4 style="margin: 0; color: #0f172a;">Consultas y Recetas Registradas ({{ expedienteNotas.length }})</h4>
-          <button *ngIf="permisos.verConsulta" class="btn-primary" style="padding: 0.45rem 0.9rem; font-size: 0.84rem;" (click)="iniciarConsultaDesdePaciente(pacienteExpediente)">
-            Nueva Consulta
-          </button>
+          <button *ngIf="permisos.verConsulta" class="btn-primary" style="padding: 0.45rem 0.9rem; font-size: 0.84rem;" (click)="iniciarConsultaDesdePaciente(pacienteExpediente)">Nueva Consulta</button>
         </div>
-
-        <div *ngIf="!permisos.verHistorial" style="padding: 1rem; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 0.65rem; color: #64748b; font-size: 0.88rem; text-align: center;">
-          El detalle de diagnósticos y recetas está reservado al personal médico (NOM-004).
-        </div>
-
-        <p *ngIf="permisos.verHistorial && cargandoExpediente" style="text-align: center; color: #64748b; padding: 1rem 0;">
-          Cargando historial de recetas...
-        </p>
-
-        <p *ngIf="permisos.verHistorial && !cargandoExpediente && !expedienteNotas.length" style="text-align: center; color: #64748b; padding: 1rem 0;">
-          Este paciente todavía no tiene consultas o recetas registradas.
-        </p>
-
+        <div *ngIf="!permisos.verHistorial" style="padding: 1rem; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 0.65rem; color: #64748b; text-align: center;">Reservado al personal médico (NOM-004).</div>
+        <p *ngIf="permisos.verHistorial && cargandoExpediente" style="text-align: center; color: #64748b; padding: 1rem 0;">Cargando historial...</p>
+        <p *ngIf="permisos.verHistorial && !cargandoExpediente && !expedienteNotas.length" style="text-align: center; color: #64748b; padding: 1rem 0;">Sin consultas o recetas registradas.</p>
         <div *ngIf="permisos.verHistorial && !cargandoExpediente && expedienteNotas.length" style="display: flex; flex-direction: column; gap: 0.7rem;">
           <div *ngFor="let nota of expedienteNotas" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 0.7rem; padding: 0.9rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
-              <strong style="color: #be123c;">
-                {{ nota.diagnostico }}
-                <span *ngIf="nota.codigoCIE10" style="margin-left: 6px; background: #e0e7ff; color: #1d4ed8; padding: 2px 6px; border-radius: 4px; font-size: 0.76rem;">
-                  {{ nota.codigoCIE10 }}
-                </span>
-              </strong>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <strong style="color: #be123c;">{{ nota.diagnostico }} <span *ngIf="nota.codigoCIE10" style="margin-left: 6px; background: #e0e7ff; color: #1d4ed8; padding: 2px 6px; border-radius: 4px; font-size: 0.76rem;">{{ nota.codigoCIE10 }}</span></strong>
               <small style="color: #64748b; font-weight: 600;">{{ nota.fechaConsultaSegura | date:'shortDate' }}</small>
             </div>
             <small style="color: #475569; display: block; margin: 0.2rem 0 0.45rem 0;">{{ nota.nombreDoctor }}</small>
-            <div *ngIf="nota.recetaMedicamentos" style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 0.5rem; padding: 0.55rem 0.7rem; font-size: 0.84rem; color: #065f46; white-space: pre-wrap;">
-              <strong>Receta:</strong> {{ nota.recetaMedicamentos }}
-            </div>
-            <div style="margin-top: 0.55rem; text-align: right;">
-              <button class="btn-small" style="background: #eff6ff; color: #2563eb; font-weight: 600;" (click)="abrirDetalleConsulta(nota)">
-                Ver Nota Completa
-              </button>
-            </div>
+            <div *ngIf="nota.recetaMedicamentos" style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 0.5rem; padding: 0.55rem 0.7rem; font-size: 0.84rem; color: #065f46; white-space: pre-wrap;"><strong>Receta:</strong> {{ nota.recetaMedicamentos }}</div>
+            <div style="margin-top: 0.55rem; text-align: right;"><button class="btn-small" style="background: #eff6ff; color: #2563eb; font-weight: 600;" (click)="abrirDetalleConsulta(nota)">Ver Nota Completa</button></div>
           </div>
         </div>
       </div>
@@ -1180,27 +567,13 @@
   <!-- MODAL: VER DETALLE DE CONSULTA -->
   <div class="modal-overlay" *ngIf="mostrarModalDetalleConsulta">
     <div class="modal-content fade-in-fast" style="max-width: 650px; max-height: 90vh; overflow-y: auto;">
-      <div class="modal-header">
-        <h2>Expediente de Consulta Médica</h2>
-        <button class="close-btn" (click)="mostrarModalDetalleConsulta = false">×</button>
-      </div>
+      <div class="modal-header"><h2>Expediente de Consulta Médica</h2><button class="close-btn" (click)="mostrarModalDetalleConsulta = false">×</button></div>
       <div class="modal-body" *ngIf="consultaSeleccionada">
-        <div *ngIf="consultaSeleccionada.pendienteSync" class="sync-chip pending" style="display: block; text-align: center; margin-bottom: 1rem; padding: 0.5rem;">
-          Este expediente se guardó sin conexión y se subirá automáticamente al recuperar el internet.
-        </div>
-
+        <div *ngIf="consultaSeleccionada.pendienteSync" class="sync-chip pending" style="display: block; text-align: center; margin-bottom: 1rem; padding: 0.5rem;">Guardado sin conexión — se subirá al reconectar.</div>
         <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.8rem; margin-bottom: 1rem;">
-          <div>
-            <p style="color: #64748b; font-size: 0.8rem; margin: 0;">Paciente</p>
-            <h3 style="margin: 0; color: #1e293b;">{{ consultaSeleccionada.pacienteNombre }}</h3>
-            <small style="color: #475569;">Atendió: {{ consultaSeleccionada.nombreDoctor }}</small>
-          </div>
-          <div style="text-align: right;">
-            <p style="color: #64748b; font-size: 0.8rem; margin: 0;">Fecha</p>
-            <h4 style="margin: 0; color: #1e293b;">{{ consultaSeleccionada.fechaConsultaSegura | date:'medium' }}</h4>
-          </div>
+          <div><p style="color: #64748b; font-size: 0.8rem; margin: 0;">Paciente</p><h3 style="margin: 0;">{{ consultaSeleccionada.pacienteNombre }}</h3><small style="color: #475569;">Atendió: {{ consultaSeleccionada.nombreDoctor }}</small></div>
+          <div style="text-align: right;"><p style="color: #64748b; font-size: 0.8rem; margin: 0;">Fecha</p><h4 style="margin: 0;">{{ consultaSeleccionada.fechaConsultaSegura | date:'medium' }}</h4></div>
         </div>
-
         <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; background: #f8fafc; padding: 0.8rem; border-radius: 0.5rem; margin-bottom: 1rem; font-size: 0.85rem;">
           <div><strong>FC:</strong> {{ consultaSeleccionada.frecuenciaCardiaca || 'N/A' }}</div>
           <div><strong>FR:</strong> {{ consultaSeleccionada.frecuenciaRespiratoria || 'N/A' }}</div>
@@ -1209,62 +582,25 @@
           <div><strong>Peso:</strong> {{ consultaSeleccionada.peso ? consultaSeleccionada.peso + ' kg' : 'N/A' }}</div>
           <div><strong>Talla:</strong> {{ consultaSeleccionada.talla ? consultaSeleccionada.talla + ' m' : 'N/A' }}</div>
           <div><strong>IMC:</strong> {{ consultaSeleccionada.imc || 'N/A' }}</div>
-          <div><strong>CIE-10:</strong> <span style="color: #2563eb; font-weight: bold;"> {{ consultaSeleccionada.codigoCIE10 || 'N/A' }}</span></div>
+          <div><strong>CIE-10:</strong> <span style="color: #2563eb; font-weight: bold;">{{ consultaSeleccionada.codigoCIE10 || 'N/A' }}</span></div>
         </div>
-
-        <div style="margin-bottom: 1rem;">
-          <label style="font-weight: 600; color: #475569;">Motivo y Exploración Física:</label>
-          <div style="background: #f8fafc; padding: 0.8rem; border-radius: 0.5rem; margin-top: 0.3rem; color: #334155; font-size: 0.9rem;">
-            <strong>Motivo:</strong> {{ consultaSeleccionada.motivoConsulta }}<br>
-            <strong>Exploración:</strong> {{ consultaSeleccionada.exploracionFisica || 'Sin observaciones.' }}
-          </div>
-        </div>
-
-        <div style="margin-bottom: 1rem;">
-          <label style="font-weight: 600; color: #0369a1;">Diagnóstico y Plan Terapéutico:</label>
-          <div style="background: #f0f9ff; padding: 0.8rem; border-radius: 0.5rem; margin-top: 0.3rem; color: #0c4a6e; font-size: 0.9rem;">
-            <strong>{{ consultaSeleccionada.diagnostico }} ({{ consultaSeleccionada.codigoCIE10 }})</strong><br>
-            {{ consultaSeleccionada.planTerapeutico }}
-          </div>
-        </div>
-
-        <div style="margin-bottom: 1rem;">
-          <label style="font-weight: 600; color: #059669;">Receta de Medicamentos y Estudios:</label>
-          <div style="background: #ecfdf5; padding: 0.8rem; border-radius: 0.5rem; margin-top: 0.3rem; white-space: pre-wrap; color: #065f46; font-size: 0.9rem;">{{ consultaSeleccionada.recetaMedicamentos || 'Sin medicamentos recetados.' }}</div>
-          <small *ngIf="consultaSeleccionada.estudiosAuxiliares" style="display: block; margin-top: 0.4rem; color: #475569;"><strong>Estudios solicitados:</strong> {{ consultaSeleccionada.estudiosAuxiliares }}</small>
-        </div>
-
+        <div style="margin-bottom: 1rem;"><label style="font-weight: 600; color: #475569;">Motivo y Exploración Física:</label><div style="background: #f8fafc; padding: 0.8rem; border-radius: 0.5rem; margin-top: 0.3rem; font-size: 0.9rem;"><strong>Motivo:</strong> {{ consultaSeleccionada.motivoConsulta }}<br><strong>Exploración:</strong> {{ consultaSeleccionada.exploracionFisica || 'Sin observaciones.' }}</div></div>
+        <div style="margin-bottom: 1rem;"><label style="font-weight: 600; color: #0369a1;">Diagnóstico y Plan Terapéutico:</label><div style="background: #f0f9ff; padding: 0.8rem; border-radius: 0.5rem; margin-top: 0.3rem; font-size: 0.9rem;"><strong>{{ consultaSeleccionada.diagnostico }} ({{ consultaSeleccionada.codigoCIE10 }})</strong><br>{{ consultaSeleccionada.planTerapeutico }}</div></div>
+        <div style="margin-bottom: 1rem;"><label style="font-weight: 600; color: #059669;">Receta de Medicamentos y Estudios:</label><div style="background: #ecfdf5; padding: 0.8rem; border-radius: 0.5rem; margin-top: 0.3rem; white-space: pre-wrap; font-size: 0.9rem;">{{ consultaSeleccionada.recetaMedicamentos || 'Sin medicamentos recetados.' }}</div><small *ngIf="consultaSeleccionada.estudiosAuxiliares" style="display: block; margin-top: 0.4rem;"><strong>Estudios:</strong> {{ consultaSeleccionada.estudiosAuxiliares }}</small></div>
         <button class="btn-outline w-100" (click)="mostrarModalDetalleConsulta = false">Cerrar</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: AGENDAR CITA (HORARIOS DINÁMICOS DE LA CLÍNICA + 30 MIN / 1 H / 2 H) -->
+  <!-- MODAL: AGENDAR CITA -->
   <div class="modal-overlay" *ngIf="mostrarModalCita">
     <div class="modal-content fade-in-fast" style="max-width: 520px; max-height: 92vh; overflow-y: auto;">
       <div class="modal-header"><h2>Agendar Nueva Cita</h2><button class="close-btn" (click)="cerrarModalCita()">×</button></div>
       <div class="modal-body">
-        <div *ngIf="isOffline" class="sync-chip pending" style="display: block; margin-bottom: 1rem; padding: 0.5rem;">
-          Modo sin conexión: esta cita se guardará en tu equipo y se subirá al reconectar.
-        </div>
-        <div class="form-group">
-          <label>Seleccionar Paciente</label>
-          <select class="form-input" [(ngModel)]="nuevaCitaForm.pacienteId">
-            <option *ngFor="let p of directorioPacientes" [value]="p.id">{{ p.nombreCompleto }} ({{ p.curp }})</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Médico Asignado</label>
-          <select class="form-input" [(ngModel)]="nuevaCitaForm.doctorId" (change)="seleccionarPrimerHorarioLibreAgenda()">
-            <option *ngFor="let d of listaDoctores" [value]="d.id">{{ d.nombre }} ({{ d.rol }})</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label>Fecha *</label>
-          <input type="date" class="form-input" [min]="fechaHoyISO" [(ngModel)]="nuevaCitaForm.fecha" (change)="seleccionarPrimerHorarioLibreAgenda()">
-        </div>
-
+        <div *ngIf="isOffline" class="sync-chip pending" style="display: block; margin-bottom: 1rem; padding: 0.5rem;">Modo sin conexión: esta cita se guardará localmente y se subirá al reconectar.</div>
+        <div class="form-group"><label>Seleccionar Paciente</label><select class="form-input" [(ngModel)]="nuevaCitaForm.pacienteId"><option *ngFor="let p of directorioPacientes" [value]="p.id">{{ p.nombreCompleto }} ({{ p.curp }})</option></select></div>
+        <div class="form-group"><label>Médico Asignado</label><select class="form-input" [(ngModel)]="nuevaCitaForm.doctorId" (change)="seleccionarPrimerHorarioLibreAgenda()"><option *ngFor="let d of listaDoctores" [value]="d.id">{{ d.nombre }} ({{ d.rol }})</option></select></div>
+        <div class="form-group"><label>Fecha *</label><input type="date" class="form-input" [min]="fechaHoyISO" [(ngModel)]="nuevaCitaForm.fecha" (change)="seleccionarPrimerHorarioLibreAgenda()"></div>
         <div class="form-group">
           <label>Duración de consulta</label>
           <div class="duration-selector">
@@ -1273,280 +609,67 @@
             <button type="button" class="duration-box" [class.active]="nuevaCitaForm.duracion === 120" (click)="cambiarDuracionModalCita(120)">2 horas</button>
           </div>
         </div>
-
         <div class="form-group">
           <div class="slots-header-row">
             <label style="margin: 0;">Horarios ({{ etiquetaHorarioFecha(nuevaCitaForm.fecha) }}) *</label>
             <div class="slots-legend" *ngIf="!esDiaCerrado(nuevaCitaForm.fecha)">
-              <span><i class="dot free"></i>Disponible</span>
-              <span><i class="dot busy"></i>Ocupado</span>
-              <span><i class="dot chosen"></i>Seleccionado</span>
+              <span><i class="dot free"></i>Disponible</span><span><i class="dot busy"></i>Ocupado</span><span><i class="dot chosen"></i>Seleccionado</span>
             </div>
           </div>
-
-          <p *ngIf="esDiaCerrado(nuevaCitaForm.fecha)" class="slots-empty">
-            La clínica permanece cerrada este día. Elige otra fecha.
-          </p>
-
+          <p *ngIf="esDiaCerrado(nuevaCitaForm.fecha)" class="slots-empty">La clínica permanece cerrada este día. Elige otra fecha.</p>
           <div class="slots-grid-pro" *ngIf="!esDiaCerrado(nuevaCitaForm.fecha) && horariosModalCita.length">
-            <button
-              type="button"
-              class="slot-card"
-              *ngFor="let slot of horariosModalCita"
+            <button type="button" class="slot-card" *ngFor="let slot of horariosModalCita"
               [class.selected]="nuevaCitaForm.hora === slot.valor && !slot.ocupado && !slot.pasado"
-              [class.occupied]="slot.ocupado"
-              [class.past]="slot.pasado && !slot.ocupado"
-              [disabled]="slot.ocupado || slot.pasado"
-              [title]="slot.ocupado ? 'Ocupado: ' + slot.pacienteOcupante : slot.pasado ? 'Hora pasada' : 'Disponible'"
-              (click)="nuevaCitaForm.hora = slot.valor">
+              [class.occupied]="slot.ocupado" [class.past]="slot.pasado && !slot.ocupado"
+              [disabled]="slot.ocupado || slot.pasado" (click)="nuevaCitaForm.hora = slot.valor">
               <span class="slot-time">{{ slot.etiqueta }}</span>
-              <span class="slot-tag">
-                {{ slot.ocupado ? 'Ocupado' : slot.pasado ? 'Pasada' : (nuevaCitaForm.hora === slot.valor ? 'Elegido' : 'Disponible') }}
-              </span>
+              <span class="slot-tag">{{ slot.ocupado ? 'Ocupado' : slot.pasado ? 'Pasada' : (nuevaCitaForm.hora === slot.valor ? 'Elegido' : 'Disponible') }}</span>
             </button>
           </div>
-
-          <p *ngIf="!esDiaCerrado(nuevaCitaForm.fecha) && !tieneHorariosLibresModalCita" class="slots-empty" style="margin-top: 0.6rem;">
-            No hay horarios disponibles para este médico en esta fecha. Elige otro día.
-          </p>
+          <p *ngIf="!esDiaCerrado(nuevaCitaForm.fecha) && !tieneHorariosLibresModalCita" class="slots-empty" style="margin-top: 0.6rem;">No hay horarios disponibles. Elige otro día.</p>
         </div>
-
         <div class="form-group"><label>Motivo de Consulta</label><input type="text" class="form-input" [(ngModel)]="nuevaCitaForm.motivoConsulta" placeholder="Ej. Dolor abdominal / Revisión"></div>
         <div class="form-group"><label>Notas de Recepción</label><input type="text" class="form-input" [(ngModel)]="nuevaCitaForm.notasRecepcion" placeholder="Opcional"></div>
-        <button
-          class="btn-primary w-100"
-          [disabled]="!nuevaCitaForm.hora || esDiaCerrado(nuevaCitaForm.fecha)"
-          (click)="guardarNuevaCita()">
-          {{ isOffline ? 'Guardar Cita Localmente' : 'Confirmar Cita' }}
-        </button>
+        <button class="btn-primary w-100" [disabled]="!nuevaCitaForm.hora || esDiaCerrado(nuevaCitaForm.fecha)" (click)="guardarNuevaCita()">{{ isOffline ? 'Guardar Cita Localmente' : 'Confirmar Cita' }}</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: PACIENTE -->
-  <div class="modal-overlay" *ngIf="mostrarModalPaciente">
-    <div class="modal-content fade-in-fast" style="max-width: 620px; max-height: 92vh; overflow-y: auto;">
-      <div class="modal-header">
-        <h2>{{ pacienteEditando.id ? 'Editar Expediente del Paciente' : 'Nuevo Expediente Clínico' }}</h2>
-        <button class="close-btn" (click)="mostrarModalPaciente = false">×</button>
-      </div>
-      <div class="modal-body">
-        <h4 style="margin: 0 0 0.8rem 0; color: #2563eb; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">Identificación del Paciente</h4>
-        <div style="display: flex; gap: 1rem;">
-          <div class="form-group" style="flex: 1;"><label>Nombre(s) *</label><input type="text" class="form-input" [(ngModel)]="pacienteEditando.nombre" placeholder="Ej. Carlos"></div>
-          <div class="form-group" style="flex: 1;"><label>Apellidos *</label><input type="text" class="form-input" [(ngModel)]="pacienteEditando.apellidos" placeholder="Ej. Gómez Ramírez"></div>
-        </div>
-        <div style="display: flex; gap: 1rem;">
-          <div class="form-group" style="flex: 1.5;"><label>CURP (18 caracteres) *</label><input type="text" maxlength="18" class="form-input" [(ngModel)]="pacienteEditando.curp" placeholder="GORC850512HSRRMR01"></div>
-          <div class="form-group" style="flex: 1;">
-            <label>Sexo *</label>
-            <select class="form-input" [(ngModel)]="pacienteEditando.sexo">
-              <option value="Masculino">Masculino</option>
-              <option value="Femenino">Femenino</option>
-            </select>
-          </div>
-          <div class="form-group" style="flex: 1;"><label>Fecha Nacimiento</label><input type="date" class="form-input" [(ngModel)]="pacienteEditando.fechaNacimiento"></div>
-        </div>
-
-        <h4 style="margin: 0.5rem 0 0.8rem 0; color: #2563eb; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">Sección 1: Contacto y Emergencia</h4>
-        <div style="display: flex; gap: 1rem;">
-          <div class="form-group" style="flex: 1;"><label>Teléfono (10 dígitos)</label><input type="text" class="form-input" [(ngModel)]="pacienteEditando.telefono" placeholder="6441112233"></div>
-          <div class="form-group" style="flex: 1.5;"><label>Contacto de Emergencia</label><input type="text" class="form-input" [(ngModel)]="pacienteEditando.contactoEmergencia" placeholder="Nombre (Parentesco) - Teléfono"></div>
-        </div>
-        <div class="form-group"><label>Dirección Completa</label><input type="text" class="form-input" [(ngModel)]="pacienteEditando.direccion" placeholder="Calle, Número, Colonia, Ciudad"></div>
-
-        <h4 style="margin: 0.5rem 0 0.8rem 0; color: #2563eb; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">Sección 2: Antecedentes Médicos</h4>
-        <div class="form-group">
-          <label style="color: #dc2626; font-weight: 700;">Alergias (Se destacarán en rojo)</label>
-          <input type="text" class="form-input" style="border-color: #fca5a5; background: #fef2f2;" [(ngModel)]="pacienteEditando.alergias" placeholder="Ej. Penicilina, AINEs o Ninguna">
-        </div>
-        <div class="form-group"><label>Antecedentes Heredo-Familiares (Diabetes, Hipertensión, etc.)</label><input type="text" class="form-input" [(ngModel)]="pacienteEditando.antecedentesHeredoFamiliares" placeholder="Ej. Madre con Diabetes Mellitus Tipo 2"></div>
-        <div class="form-group"><label>Antecedentes Personales Patológicos (Cirugías, hospitalizaciones)</label><input type="text" class="form-input" [(ngModel)]="pacienteEditando.antecedentesPatologicos" placeholder="Ej. Apendicectomía en 2018"></div>
-        <div class="form-group"><label>Antecedentes No Patológicos (Tabaquismo, alcohol, hábitos)</label><input type="text" class="form-input" [(ngModel)]="pacienteEditando.antecedentesNoPatologicos" placeholder="Ej. Tabaquismo negado, actividad física regular"></div>
-
-        <button class="btn-primary w-100" style="padding: 1rem;" (click)="guardarPacienteManual()">
-          {{ pacienteEditando.id ? 'Actualizar Expediente' : 'Guardar Expediente' }}
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: INVENTARIO -->
-  <div class="modal-overlay" *ngIf="mostrarModalInventario && permisos.editarInventario">
-    <div class="modal-content fade-in-fast">
-      <div class="modal-header"><h2>{{ productoEditando.id ? 'Editar Insumo' : 'Agregar al Inventario' }}</h2><button class="close-btn" (click)="cerrarModalInventario()">×</button></div>
-      <div class="modal-body">
-        <div class="form-group"><label>Nombre del Insumo o Medicamento</label><input type="text" class="form-input" [(ngModel)]="productoEditando.nombre" placeholder="Ej: Gasas Estériles / Paracetamol 500mg"></div>
-        <div style="display: flex; gap: 1rem;">
-          <div class="form-group" style="flex: 1;"><label>Cantidad</label><input type="number" class="form-input" [(ngModel)]="productoEditando.cantidad" placeholder="50"></div>
-          <div class="form-group" style="flex: 1;"><label>Unidad de Medida</label><input type="text" class="form-input" [(ngModel)]="productoEditando.unidadMedida" placeholder="Cajas / Piezas"></div>
-        </div>
-        <div class="form-group"><label>Fecha de Caducidad</label><input type="date" class="form-input" [(ngModel)]="productoEditando.fechaCaducidad"></div>
-        <button class="btn-primary w-100" (click)="guardarProductoManual()">{{ productoEditando.id ? 'Actualizar Insumo' : 'Guardar Insumo' }}</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: PERSONAL MÉDICO (SOLO ADMIN — BLOQUEA COLORES EN USO) -->
-  <div class="modal-overlay" *ngIf="mostrarModalPersonal && permisos.verPersonal">
-    <div class="modal-content fade-in-fast" style="max-width: 460px; max-height: 92vh; overflow-y: auto;">
-      <div class="modal-header">
-        <h2>{{ personalEditando.id ? 'Editar Personal Clínico' : 'Registrar Personal Clínico' }}</h2>
-        <button class="close-btn" (click)="mostrarModalPersonal = false">×</button>
-      </div>
-      <div class="modal-body">
-        <div class="form-group"><label>Nombre Completo *</label><input type="text" class="form-input" [(ngModel)]="personalEditando.nombre" placeholder="Dr. Roberto Sánchez"></div>
-        <div class="form-group"><label>Correo Electrónico (Login) *</label><input type="email" class="form-input" [(ngModel)]="personalEditando.correo" placeholder="roberto@clinica.com"></div>
-        <div class="form-group">
-          <label>{{ personalEditando.id ? 'Nueva Contraseña (opcional)' : 'Contraseña *' }}</label>
-          <input type="password" class="form-input" [(ngModel)]="personalEditando.password" [placeholder]="personalEditando.id ? 'Dejar vacía para no cambiar' : '••••••••'">
-        </div>
-        <div style="display: flex; gap: 1rem;">
-          <div class="form-group" style="flex: 1;">
-            <label>Rol</label>
-            <select class="form-input" [(ngModel)]="personalEditando.rol">
-              <option value="Doctor">Doctor</option>
-              <option value="Recepcionista">Recepcionista</option>
-              <option value="Admin">Admin</option>
-            </select>
-          </div>
-          <div class="form-group" style="flex: 1;"><label>Teléfono</label><input type="text" class="form-input" [(ngModel)]="personalEditando.telefono" placeholder="6441234567"></div>
-        </div>
-
-        <div class="form-group">
-          <label>Color identificador en la Agenda (bloquea colores en uso)</label>
-          <div class="color-palette-picker">
-            <button
-              type="button"
-              class="color-swatch"
-              *ngFor="let color of paletaColoresAgenda"
-              [style.background-color]="color"
-              [class.selected]="personalEditando.colorAgenda === color"
-              [class.in-use]="!!colorUsadoPorOtro(color)"
-              [disabled]="!!colorUsadoPorOtro(color)"
-              (click)="!colorUsadoPorOtro(color) && (personalEditando.colorAgenda = color)"
-              [title]="colorUsadoPorOtro(color) ? 'Bloqueado — en uso por ' + colorUsadoPorOtro(color) : 'Color disponible'">
-              <span *ngIf="personalEditando.colorAgenda === color && !colorUsadoPorOtro(color)">✓</span>
-              <span *ngIf="colorUsadoPorOtro(color)">×</span>
-            </button>
-          </div>
-          <small *ngIf="colorUsadoPorOtro(personalEditando.colorAgenda)" style="color: #dc2626; font-weight: 600; display: block; margin-top: 0.4rem;">
-            Este color ya está en uso por {{ colorUsadoPorOtro(personalEditando.colorAgenda) }}. Elige uno disponible.
-          </small>
-          <small *ngIf="!colorUsadoPorOtro(personalEditando.colorAgenda)" style="color: #64748b; display: block; margin-top: 0.4rem;">
-            Los colores marcados con × ya pertenecen a otro usuario activo.
-          </small>
-        </div>
-
-        <div class="form-group" *ngIf="personalEditando.rol === 'Doctor'"><label>Especialidad / Estudios</label><input type="text" class="form-input" [(ngModel)]="personalEditando.estudios" placeholder="Odontología General / Cirujano Dental"></div>
-        <div class="form-group" *ngIf="personalEditando.rol === 'Doctor'"><label>Cédula Profesional</label><input type="text" class="form-input" [(ngModel)]="personalEditando.cedulaProfesional" placeholder="5164506"></div>
-        <button class="btn-primary w-100" (click)="guardarPersonal()">
-          {{ personalEditando.id ? 'Guardar Cambios' : 'Registrar Usuario' }}
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL FLOTANTE: HORARIO DEL DÍA PARA PRÓXIMA CITA EN CONSULTA -->
+  <!-- MODAL FLOTANTE: PRÓXIMA CITA EN CONSULTA -->
   <div class="modal-overlay no-print" *ngIf="mostrarModalProximaCita">
     <div class="modal-content fade-in-fast" style="max-width: 520px; max-height: 90vh; overflow-y: auto;">
-      <div class="modal-header">
-        <h2>Programar próxima cita</h2>
-        <button class="close-btn" (click)="cerrarModalProximaCita()">×</button>
-      </div>
-
+      <div class="modal-header"><h2>Programar próxima cita</h2><button class="close-btn" (click)="cerrarModalProximaCita()">×</button></div>
       <div class="modal-body">
-        <div class="mini-schedule-meta">
-          <span>Especialista: <strong>{{ doctorActual.nombre }}</strong></span>
-          <span class="meta-count">{{ totalCitasDiaBorrador }} cita(s) ese día</span>
-        </div>
-
-        <div class="form-group">
-          <label>Fecha *</label>
-          <input
-            type="date"
-            class="form-input"
-            [min]="fechaHoyISO"
-            [(ngModel)]="borradorProximaCita.fecha"
-            (change)="alCambiarFechaBorradorProximaCita()">
-        </div>
-
+        <div class="mini-schedule-meta"><span>Especialista: <strong>{{ doctorActual.nombre }}</strong></span><span class="meta-count">{{ totalCitasDiaBorrador }} cita(s) ese día</span></div>
+        <div class="form-group"><label>Fecha *</label><input type="date" class="form-input" [min]="fechaHoyISO" [(ngModel)]="borradorProximaCita.fecha" (change)="alCambiarFechaBorradorProximaCita()"></div>
         <div class="form-group">
           <label>Duración de la consulta</label>
           <div class="duration-selector">
-            <button
-              type="button"
-              class="duration-box"
-              [class.active]="borradorProximaCita.duracion === 30"
-              (click)="cambiarDuracionBorradorProximaCita(30)">
-              30 min
-            </button>
-            <button
-              type="button"
-              class="duration-box"
-              [class.active]="borradorProximaCita.duracion === 60"
-              (click)="cambiarDuracionBorradorProximaCita(60)">
-              1 hora
-            </button>
-            <button
-              type="button"
-              class="duration-box"
-              [class.active]="borradorProximaCita.duracion === 120"
-              (click)="cambiarDuracionBorradorProximaCita(120)">
-              2 horas
-            </button>
+            <button type="button" class="duration-box" [class.active]="borradorProximaCita.duracion === 30" (click)="cambiarDuracionBorradorProximaCita(30)">30 min</button>
+            <button type="button" class="duration-box" [class.active]="borradorProximaCita.duracion === 60" (click)="cambiarDuracionBorradorProximaCita(60)">1 hora</button>
+            <button type="button" class="duration-box" [class.active]="borradorProximaCita.duracion === 120" (click)="cambiarDuracionBorradorProximaCita(120)">2 horas</button>
           </div>
         </div>
-
         <div class="form-group">
           <div class="slots-header-row">
             <label style="margin: 0;">Horarios ({{ etiquetaHorarioFecha(borradorProximaCita.fecha) }})</label>
-            <div class="slots-legend" *ngIf="!esDiaCerrado(borradorProximaCita.fecha)">
-              <span><i class="dot free"></i>Disponible</span>
-              <span><i class="dot busy"></i>Ocupado</span>
-              <span><i class="dot chosen"></i>Seleccionado</span>
-            </div>
+            <div class="slots-legend" *ngIf="!esDiaCerrado(borradorProximaCita.fecha)"><span><i class="dot free"></i>Disponible</span><span><i class="dot busy"></i>Ocupado</span><span><i class="dot chosen"></i>Seleccionado</span></div>
           </div>
-
-          <p *ngIf="esDiaCerrado(borradorProximaCita.fecha)" class="slots-empty">
-            La clínica permanece cerrada este día. Elige otra fecha.
-          </p>
-
+          <p *ngIf="esDiaCerrado(borradorProximaCita.fecha)" class="slots-empty">La clínica permanece cerrada este día.</p>
           <div class="slots-grid-pro" *ngIf="!esDiaCerrado(borradorProximaCita.fecha) && horariosBorradorProximaCita.length">
-            <button
-              type="button"
-              class="slot-card"
-              *ngFor="let slot of horariosBorradorProximaCita"
+            <button type="button" class="slot-card" *ngFor="let slot of horariosBorradorProximaCita"
               [class.selected]="borradorProximaCita.hora === slot.valor && !slot.ocupado && !slot.pasado"
-              [class.occupied]="slot.ocupado"
-              [class.past]="slot.pasado && !slot.ocupado"
-              [disabled]="slot.ocupado || slot.pasado"
-              [title]="slot.ocupado ? 'Ocupado: ' + slot.pacienteOcupante : slot.pasado ? 'Hora pasada' : 'Disponible'"
-              (click)="borradorProximaCita.hora = slot.valor">
+              [class.occupied]="slot.ocupado" [class.past]="slot.pasado && !slot.ocupado"
+              [disabled]="slot.ocupado || slot.pasado" (click)="borradorProximaCita.hora = slot.valor">
               <span class="slot-time">{{ slot.etiqueta }}</span>
-              <span class="slot-tag">
-                {{ slot.ocupado ? 'Ocupado' : slot.pasado ? 'Pasada' : (borradorProximaCita.hora === slot.valor ? 'Elegido' : 'Disponible') }}
-              </span>
+              <span class="slot-tag">{{ slot.ocupado ? 'Ocupado' : slot.pasado ? 'Pasada' : (borradorProximaCita.hora === slot.valor ? 'Elegido' : 'Disponible') }}</span>
             </button>
           </div>
-
-          <p *ngIf="!esDiaCerrado(borradorProximaCita.fecha) && !tieneHorariosLibresBorradorProximaCita" class="slots-empty" style="margin-top: 0.6rem;">
-            No quedan horarios disponibles ese día con esa duración. Cambia de fecha o reduce el tiempo.
-          </p>
+          <p *ngIf="!esDiaCerrado(borradorProximaCita.fecha) && !tieneHorariosLibresBorradorProximaCita" class="slots-empty" style="margin-top: 0.6rem;">No quedan horarios disponibles ese día.</p>
         </div>
-
         <div style="display: flex; gap: 0.6rem; margin-top: 1rem;">
-          <button type="button" class="btn-outline" style="flex: 1; margin-top: 0;" (click)="cerrarModalProximaCita()">
-            Cancelar
-          </button>
-          <button
-            type="button"
-            class="btn-primary"
-            style="flex: 1.5;"
-            [disabled]="!borradorProximaCita.hora || !tieneHorariosLibresBorradorProximaCita || esDiaCerrado(borradorProximaCita.fecha)"
-            (click)="confirmarProximaCitaDesdeModal()">
-            Confirmar horario
-          </button>
+          <button type="button" class="btn-outline" style="flex: 1; margin-top: 0;" (click)="cerrarModalProximaCita()">Cancelar</button>
+          <button type="button" class="btn-primary" style="flex: 1.5;" [disabled]="!borradorProximaCita.hora || !tieneHorariosLibresBorradorProximaCita || esDiaCerrado(borradorProximaCita.fecha)" (click)="confirmarProximaCitaDesdeModal()">Confirmar horario</button>
         </div>
       </div>
     </div>
