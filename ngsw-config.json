@@ -31,13 +31,13 @@
     {
       "name": "api-clinica",
       "urls": [
-        "https://localhost:7290/api/**"
+        "https://back-end-clinica-q4rk.onrender.com/api/**"
       ],
       "cacheConfig": {
         "strategy": "freshness",
         "maxSize": 100,
         "maxAge": "1d",
-        "timeout": "3s"
+        "timeout": "20s"
       }
     }
   ]

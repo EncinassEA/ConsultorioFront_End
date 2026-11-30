@@ -24,7 +24,7 @@ interface HorarioDiaClinica {
   styleUrls: ['./perfil-clinica.scss']
 })
 export class PerfilClinica implements OnInit {
-  private apiBase = 'API_BASE_URL';
+  private apiBase = API_BASE_URL;
 
   clinicaId: number = 1;
   cargandoPerfil: boolean = true;
