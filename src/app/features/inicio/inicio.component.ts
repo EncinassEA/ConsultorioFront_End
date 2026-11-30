@@ -177,6 +177,10 @@ export class InicioComponent implements OnInit {
     return !!this.usuarioLogueado && this.usuarioLogueado.rol.toLowerCase() === 'paciente';
   }
 
+  get esSuperAdmin(): boolean {
+    return !!this.usuarioLogueado && this.usuarioLogueado.rol.toLowerCase() === 'superadmin';
+  }
+
   get especialidadesFiltradasDropdown() {
     const t = this.filtroDropdownEspecialidad.trim().toLowerCase();
     if (!t) return this.especialidadesDisponibles;
@@ -622,6 +626,10 @@ export class InicioComponent implements OnInit {
     this.router.navigate(['/dashboard']);
   }
 
+  irASuperAdmin() {
+    this.router.navigate(['/superadmin']);
+  }
+
   cerrarSesionInicio() {
     localStorage.removeItem('token_medical_staff');
     localStorage.removeItem('correo_usuario');
@@ -778,7 +786,17 @@ export class InicioComponent implements OnInit {
         this.credenciales = { correo: '', password: '' };
         this.cdr.detectChanges();
 
-        if (sesion.rol.toLowerCase() === 'paciente') {
+        if (sesion.rol.toLowerCase() === 'superadmin') {
+          Swal.fire({
+            title: 'Panel SuperAdmin',
+            text: 'Acceso autorizado como Administrador General.',
+            icon: 'success',
+            timer: 1200,
+            showConfirmButton: false
+          }).then(() => {
+            this.router.navigate(['/superadmin']);
+          });
+        } else if (sesion.rol.toLowerCase() === 'paciente') {
           Swal.fire({
             title: `¡Hola, ${sesion.nombre}!`,
             text: 'Ya puedes agendar citas, revisar tu historial o editar tu perfil desde la barra superior.',

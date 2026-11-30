@@ -1,0 +1,210 @@
+<div class="superadmin-shell">
+
+  <!-- TOPBAR -->
+  <header class="sa-topbar">
+    <div class="sa-brand" (click)="irAlSitio()">
+      <svg class="logo-svg" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="saGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#38bdf8;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#2563eb;stop-opacity:1" />
+          </linearGradient>
+        </defs>
+        <rect x="15" y="5" width="10" height="30" rx="3" fill="url(#saGrad)" />
+        <rect x="5" y="15" width="30" height="10" rx="3" fill="url(#saGrad)" />
+        <circle cx="20" cy="20" r="4" fill="#0f172a" />
+        <circle cx="20" cy="20" r="2" fill="#d4af37" />
+      </svg>
+      <div>
+        <strong>Medical Staff</strong>
+        <span class="sa-badge">SUPERADMIN</span>
+      </div>
+    </div>
+
+    <div class="sa-topbar-actions">
+      <span class="sa-user-pill">🛡️ {{ nombreAdmin }}</span>
+      <button class="btn-ghost" (click)="irAlSitio()">Ver Directorio</button>
+      <button class="btn-logout" (click)="cerrarSesion()">Cerrar Sesión</button>
+    </div>
+  </header>
+
+  <main class="sa-container">
+
+    <!-- ENCABEZADO -->
+    <section class="sa-page-head">
+      <div>
+        <h1>Presupuesto y Administración de Consultorios</h1>
+        <p>Controla suscripciones, ingresos mensuales estimados, suspensiones y bajas definitivas.</p>
+      </div>
+      <button class="btn-refresh" [disabled]="cargando" (click)="cargarTodo()">
+        {{ cargando ? 'Actualizando...' : '🔄 Actualizar datos' }}
+      </button>
+    </section>
+
+    <!-- TARJETAS DE PRESUPUESTO Y MÉTRICAS -->
+    <section class="kpi-grid">
+      <div class="kpi-card kpi-money">
+        <span class="kpi-label">Ingresos Mensuales Activos</span>
+        <strong class="kpi-value">{{ resumen.ingresosMensualesActivos | currency:'MXN':'symbol':'1.0-0' }}</strong>
+        <small class="kpi-sub">
+          Potencial total (incl. suspendidas): {{ resumen.ingresosMensualesPotenciales | currency:'MXN':'symbol':'1.0-0' }}
+        </small>
+      </div>
+
+      <div class="kpi-card">
+        <span class="kpi-label">Consultorios Registrados</span>
+        <strong class="kpi-value">{{ resumen.totalClinicas }}</strong>
+        <div class="kpi-badges">
+          <span class="mini-badge ok">Activas: {{ resumen.clinicasActivas }}</span>
+          <span class="mini-badge warn">Suspendidas: {{ resumen.clinicasSuspendidas }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <span class="kpi-label">Desglose de Planes Activos</span>
+        <div class="plan-breakdown">
+          <div><span>Básico ($499)</span><strong>{{ resumen.desglosePlanes.basico }}</strong></div>
+          <div><span>Profesional ($999)</span><strong>{{ resumen.desglosePlanes.profesional }}</strong></div>
+          <div><span>Empresarial ($1,999)</span><strong>{{ resumen.desglosePlanes.empresarial }}</strong></div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <span class="kpi-label">Actividad Global</span>
+        <strong class="kpi-value">{{ resumen.totalPacientes }} <small>pacientes</small></strong>
+        <small class="kpi-sub">
+          👨‍⚕️ {{ resumen.totalEspecialistas }} especialistas · 📅 {{ resumen.totalCitas }} citas · 📋 {{ resumen.totalConsultas }} notas
+        </small>
+      </div>
+    </section>
+
+    <!-- BARRA DE FILTROS -->
+    <section class="toolbar-card">
+      <div class="search-wrap">
+        <span>🔍</span>
+        <input
+          type="text"
+          [(ngModel)]="busqueda"
+          placeholder="Buscar por nombre de clínica, RFC, director o correo...">
+      </div>
+
+      <div class="filter-pills">
+        <button [class.active]="filtroEstado === 'Todas'" (click)="filtroEstado = 'Todas'">
+          Todas ({{ clinicas.length }})
+        </button>
+        <button [class.active]="filtroEstado === 'Activa'" (click)="filtroEstado = 'Activa'">
+          Activas ({{ resumen.clinicasActivas }})
+        </button>
+        <button [class.active]="filtroEstado === 'Suspendida'" (click)="filtroEstado = 'Suspendida'">
+          Suspendidas ({{ resumen.clinicasSuspendidas }})
+        </button>
+      </div>
+
+      <select class="plan-filter-select" [(ngModel)]="filtroPlan">
+        <option value="Todos">Todos los planes</option>
+        <option value="Basico">Plan Básico</option>
+        <option value="Profesional">Plan Profesional</option>
+        <option value="Empresarial">Plan Empresarial</option>
+      </select>
+    </section>
+
+    <!-- LISTADO DE CONSULTORIOS -->
+    <section class="table-card">
+      <div *ngIf="cargando" class="empty-state">Cargando consultorios...</div>
+
+      <div *ngIf="!cargando && !clinicasFiltradas.length" class="empty-state">
+        No se encontraron consultorios con los filtros seleccionados.
+      </div>
+
+      <div class="table-responsive" *ngIf="!cargando && clinicasFiltradas.length">
+        <table>
+          <thead>
+            <tr>
+              <th>Consultorio</th>
+              <th>Administrador</th>
+              <th>Plan / Mensualidad</th>
+              <th>Actividad</th>
+              <th>Estado</th>
+              <th class="text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of clinicasFiltradas" [class.row-suspended]="c.estado === 'Suspendida'">
+              <td>
+                <div class="clinic-cell">
+                  <div class="clinic-avatar">
+                    <img *ngIf="esUrlImagen(c.logo)" [src]="c.logo" [alt]="c.nombre">
+                    <span *ngIf="!esUrlImagen(c.logo)">{{ c.logo || '🏥' }}</span>
+                  </div>
+                  <div>
+                    <strong class="clinic-name">{{ c.nombre }}</strong>
+                    <div class="clinic-meta">RFC: {{ c.rfc || 'Sin RFC' }} · 📞 {{ c.telefono || 'Sin tel.' }}</div>
+                    <div class="clinic-meta" *ngIf="c.direccion">📍 {{ c.direccion }}</div>
+                  </div>
+                </div>
+              </td>
+
+              <td>
+                <div class="admin-name">{{ c.adminNombre }}</div>
+                <div class="clinic-meta">{{ c.adminCorreo }}</div>
+              </td>
+
+              <td>
+                <div class="plan-control">
+                  <select
+                    [value]="c.plan || 'Basico'"
+                    [disabled]="procesandoId === c.id"
+                    (change)="cambiarPlan(c, $event)">
+                    <option value="Basico">Básico (3 esp.)</option>
+                    <option value="Profesional">Profesional (6 esp.)</option>
+                    <option value="Empresarial">Empresarial (15 esp.)</option>
+                  </select>
+                  <span class="price-tag">{{ c.precioMensual | currency:'MXN':'symbol':'1.0-0' }}/mes</span>
+                </div>
+              </td>
+
+              <td>
+                <div class="metrics-chips">
+                  <span title="Personal">👥 {{ c.totalPersonal }}</span>
+                  <span title="Especialidades">🩺 {{ c.totalEspecialidades }}/{{ c.limiteEspecialidades }}</span>
+                  <span title="Citas">📅 {{ c.totalCitas }}</span>
+                  <span title="Pacientes">🧑 {{ c.totalPacientes }}</span>
+                </div>
+              </td>
+
+              <td>
+                <span class="status-pill" [ngClass]="c.estado === 'Suspendida' ? 'st-susp' : 'st-ok'">
+                  {{ c.estado === 'Suspendida' ? 'Suspendida' : 'Activa' }}
+                </span>
+              </td>
+
+              <td class="actions-cell">
+                <button
+                  class="btn-act btn-view"
+                  title="Ver perfil público"
+                  [disabled]="c.estado === 'Suspendida'"
+                  (click)="verPerfilPublico(c.id)">
+                  👁️
+                </button>
+                <button
+                  class="btn-act"
+                  [ngClass]="c.estado === 'Suspendida' ? 'btn-activate' : 'btn-suspend'"
+                  [disabled]="procesandoId === c.id"
+                  (click)="cambiarEstado(c)">
+                  {{ c.estado === 'Suspendida' ? 'Reactivar' : 'Suspender' }}
+                </button>
+                <button
+                  class="btn-act btn-delete"
+                  [disabled]="procesandoId === c.id"
+                  (click)="eliminarClinica(c)">
+                  Eliminar
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>

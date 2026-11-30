@@ -41,8 +41,14 @@
       <button class="btn-text" (click)="cerrarSesionInicio()">Salir</button>
     </div>
 
+    <!-- SESIÓN DE SUPERADMIN -->
+    <div class="nav-actions" *ngIf="usuarioLogueado && esSuperAdmin">
+      <button class="btn-primary" (click)="irASuperAdmin()">🛡️ Panel SuperAdmin</button>
+      <button class="btn-text" (click)="cerrarSesionInicio()">Salir</button>
+    </div>
+
     <!-- SESIÓN DE STAFF / ADMIN -->
-    <div class="nav-actions" *ngIf="usuarioLogueado && !esPaciente">
+    <div class="nav-actions" *ngIf="usuarioLogueado && !esPaciente && !esSuperAdmin">
       <button class="btn-primary" (click)="irADashboard()">📊 Ir al Dashboard</button>
       <button class="btn-text" (click)="cerrarSesionInicio()">Salir</button>
     </div>
