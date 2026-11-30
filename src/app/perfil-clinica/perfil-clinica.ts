@@ -4,7 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { API_BASE_URL } from '../core/config/api.config';
 import Swal from 'sweetalert2';
+
 
 interface HorarioDiaClinica {
   dia: number;
@@ -22,10 +24,11 @@ interface HorarioDiaClinica {
   styleUrls: ['./perfil-clinica.scss']
 })
 export class PerfilClinica implements OnInit {
-  private apiBase = 'https://localhost:7290/api';
+  private apiBase = 'API_BASE_URL';
 
   clinicaId: number = 1;
   cargandoPerfil: boolean = true;
+  
   errorCarga: string = '';
 
   esAdmin: boolean = false;

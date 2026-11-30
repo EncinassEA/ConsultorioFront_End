@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import Swal from 'sweetalert2';
+import { API_BASE_URL } from '../../core/config/api.config';
 
 @Component({
   selector: 'app-inicio',
@@ -13,7 +14,7 @@ import Swal from 'sweetalert2';
   styleUrls: ['./inicio.component.scss']
 })
 export class InicioComponent implements OnInit {
-  private apiBase = 'https://localhost:7290/api';
+  private apiBase = API_BASE_URL;
 
   // Estado de sesión en la landing
   usuarioLogueado: { nombre: string; correo: string; rol: string } | null = null;
