@@ -42,6 +42,11 @@ export class InicioComponent implements OnInit {
   };
   cargandoLogin: boolean = false;
 
+  // Paso 2 OTP: Verificación de correo para Paciente
+  pasoVerificacionPaciente: boolean = false;
+  codigoPaciente: string = '';
+  verificandoCodigoPaciente: boolean = false;
+
   // Visibilidad de contraseñas (ojito)
   verPasswordLogin: boolean = false;
   verPasswordRegistro: boolean = false;
@@ -64,6 +69,11 @@ export class InicioComponent implements OnInit {
     correoAdmin: '',
     passwordAdmin: ''
   };
+
+  // Paso 2 OTP: Verificación de correo para Clínica
+  pasoVerificacionClinica: boolean = false;
+  codigoClinica: string = '';
+  verificandoCodigoClinica: boolean = false;
 
   // ================= PORTAL DEL PACIENTE =================
   mostrarPortalPaciente: boolean = false;
@@ -193,6 +203,23 @@ export class InicioComponent implements OnInit {
     this.cargarSesionActual();
     this.cargarClinicasPublicas();
     this.cargarEstadisticasPublicas();
+  }
+
+  // ================= VALIDACIÓN DE CONTRASEÑA SEGURA =================
+  evaluarPassword(pwd: string) {
+    const valor = pwd || '';
+    return {
+      minLength: valor.length >= 8,
+      mayuscula: /[A-ZÁÉÍÓÚÑ]/.test(valor),
+      minuscula: /[a-záéíóúñ]/.test(valor),
+      numero: /\d/.test(valor),
+      especial: /[^A-Za-zÁÉÍÓÚáéíóúÑñ0-9\s]/.test(valor)
+    };
+  }
+
+  esPasswordSegura(pwd: string): boolean {
+    const r = this.evaluarPassword(pwd);
+    return r.minLength && r.mayuscula && r.minuscula && r.numero && r.especial;
   }
 
   private decodificarJwt(token: string): any {
@@ -442,7 +469,7 @@ export class InicioComponent implements OnInit {
     this.registroClinica.logo = '';
   }
 
-  // ================= SOLO NÚMEROS EN TELÉFONOS =================
+  // ================= SOLO NÚMEROS EN TELÉFONOS Y CÓDIGO OTP =================
   soloNumeros(event: KeyboardEvent) {
     const teclasPermitidas = ['Backspace', 'Delete', 'Tab', 'ArrowLeft', 'ArrowRight', 'Home', 'End'];
     if (
@@ -476,6 +503,14 @@ export class InicioComponent implements OnInit {
     const limpio = input.value.replace(/\D/g, '').slice(0, 10);
     input.value = limpio;
     this.miPerfilForm.telefono = limpio;
+  }
+
+  limpiarCodigoOtp(event: Event, tipo: 'paciente' | 'clinica') {
+    const input = event.target as HTMLInputElement;
+    const limpio = input.value.replace(/\D/g, '').slice(0, 6);
+    input.value = limpio;
+    if (tipo === 'paciente') this.codigoPaciente = limpio;
+    else this.codigoClinica = limpio;
   }
 
   // ================= FILTROS Y SELECTOR DE ESPECIALIDADES =================
@@ -559,11 +594,15 @@ export class InicioComponent implements OnInit {
     this.modoAuth = modo;
     this.verPasswordLogin = false;
     this.verPasswordRegistro = false;
+    this.pasoVerificacionPaciente = false;
+    this.codigoPaciente = '';
     this.mostrarModalLogin = true;
   }
 
   abrirRegistroClinica(planId: string) {
     this.verPasswordClinica = false;
+    this.pasoVerificacionClinica = false;
+    this.codigoClinica = '';
     this.registroClinica = {
       nombreClinica: '',
       rfc: '',
@@ -767,7 +806,7 @@ export class InicioComponent implements OnInit {
     });
   }
 
-  // --- REGISTRO DE PACIENTE (VALIDACIONES ESTRICTAS) ---
+  // ================= REGISTRO DE PACIENTE (PASO 1: ENVIAR CÓDIGO OTP) =================
   registrarPaciente() {
     const r = this.registroPaciente;
     const curp = (r.curp || '').trim().toUpperCase();
@@ -794,52 +833,108 @@ export class InicioComponent implements OnInit {
       return;
     }
 
-    if (!r.password || r.password.length < 6) {
-      Swal.fire('Contraseña corta', 'La contraseña debe tener al menos 6 caracteres.', 'warning');
+    if (!this.esPasswordSegura(r.password)) {
+      Swal.fire(
+        'Contraseña poco segura',
+        'Debe tener mínimo 8 caracteres e incluir al menos: 1 mayúscula, 1 minúscula, 1 número y 1 carácter especial (ej. @, #, $, !, *, .).',
+        'warning'
+      );
       return;
     }
 
     this.cargandoLogin = true;
-    const payload = {
-      nombre: r.nombre.trim(),
-      apellidos: r.apellidos.trim(),
-      curp,
-      sexo: r.sexo || 'No especificado',
-      fechaNacimiento: r.fechaNacimiento ? `${r.fechaNacimiento}T12:00:00.000Z` : null,
-      telefono,
-      correo,
-      password: r.password
-    };
+    this.cdr.detectChanges();
 
-    this.http.post<any>(`${this.apiBase}/Usuarios/registro-paciente`, payload).subscribe({
+    this.http.post<any>(`${this.apiBase}/Verificacion/enviar-codigo`, {
+      correo,
+      nombre: r.nombre.trim()
+    }).subscribe({
       next: (res) => {
         this.cargandoLogin = false;
-        if (res?.token) {
-          this.guardarSesionDesdeToken(res.token, payload.correo);
-        }
-        this.mostrarModalLogin = false;
-        this.cargarEstadisticasPublicas();
+        this.pasoVerificacionPaciente = true;
+        this.codigoPaciente = '';
         this.cdr.detectChanges();
         Swal.fire({
-          title: '¡Cuenta creada!',
-          text: 'Tus datos quedaron listos para agendar citas en cualquier clínica.',
-          icon: 'success',
-          timer: 1900,
+          title: 'Código enviado',
+          text: res?.mensaje || `Revisa tu correo ${correo} e ingresa el código de 6 dígitos.`,
+          icon: 'info',
+          timer: 2200,
           showConfirmButton: false
-        }).then(() => {
-          const seccion = document.getElementById('clinicas');
-          if (seccion) seccion.scrollIntoView({ behavior: 'smooth' });
         });
       },
       error: (err) => {
         this.cargandoLogin = false;
         this.cdr.detectChanges();
-        Swal.fire('No se pudo registrar', this.extraerError(err, 'Verifica los datos ingresados.'), 'error');
+        Swal.fire('No se pudo enviar el código', this.extraerError(err, 'Verifica tu correo electrónico.'), 'error');
       }
     });
   }
 
-  // --- REGISTRO DE NUEVA CLÍNICA + RFC + TELÉFONO 10 DÍGITOS + LOGO ---
+  // ================= REGISTRO DE PACIENTE (PASO 2: VALIDAR OTP Y CREAR CUENTA) =================
+  confirmarCodigoPaciente() {
+    const r = this.registroPaciente;
+    const correo = (r.correo || '').trim().toLowerCase();
+    const codigo = (this.codigoPaciente || '').trim();
+
+    if (codigo.length !== 6) {
+      Swal.fire('Código incompleto', 'Ingresa los 6 dígitos que enviamos a tu correo.', 'warning');
+      return;
+    }
+
+    this.verificandoCodigoPaciente = true;
+    this.cdr.detectChanges();
+
+    this.http.post<any>(`${this.apiBase}/Verificacion/validar-codigo`, { correo, codigo }).subscribe({
+      next: () => {
+        const payload = {
+          nombre: r.nombre.trim(),
+          apellidos: r.apellidos.trim(),
+          curp: (r.curp || '').trim().toUpperCase(),
+          sexo: r.sexo || 'No especificado',
+          fechaNacimiento: r.fechaNacimiento ? `${r.fechaNacimiento}T12:00:00.000Z` : null,
+          telefono: (r.telefono || '').replace(/\D/g, ''),
+          correo,
+          password: r.password
+        };
+
+        this.http.post<any>(`${this.apiBase}/Usuarios/registro-paciente`, payload).subscribe({
+          next: (res) => {
+            this.verificandoCodigoPaciente = false;
+            this.pasoVerificacionPaciente = false;
+            this.codigoPaciente = '';
+            if (res?.token) {
+              this.guardarSesionDesdeToken(res.token, payload.correo);
+            }
+            this.mostrarModalLogin = false;
+            this.cargarEstadisticasPublicas();
+            this.cdr.detectChanges();
+            Swal.fire({
+              title: '¡Correo verificado y cuenta creada!',
+              text: 'Tus datos quedaron listos para agendar citas en cualquier clínica.',
+              icon: 'success',
+              timer: 1900,
+              showConfirmButton: false
+            }).then(() => {
+              const seccion = document.getElementById('clinicas');
+              if (seccion) seccion.scrollIntoView({ behavior: 'smooth' });
+            });
+          },
+          error: (err) => {
+            this.verificandoCodigoPaciente = false;
+            this.cdr.detectChanges();
+            Swal.fire('No se pudo registrar', this.extraerError(err, 'Verifica los datos ingresados.'), 'error');
+          }
+        });
+      },
+      error: (err) => {
+        this.verificandoCodigoPaciente = false;
+        this.cdr.detectChanges();
+        Swal.fire('Código inválido', this.extraerError(err, 'El código es incorrecto o ya expiró.'), 'error');
+      }
+    });
+  }
+
+  // ================= REGISTRO DE CLÍNICA (PASO 1: ENVIAR CÓDIGO OTP) =================
   registrarClinica() {
     const c = this.registroClinica;
     const rfc = (c.rfc || '').trim().toUpperCase();
@@ -866,47 +961,103 @@ export class InicioComponent implements OnInit {
       return;
     }
 
-    if (!c.passwordAdmin || c.passwordAdmin.length < 6) {
-      Swal.fire('Contraseña corta', 'La contraseña debe tener al menos 6 caracteres.', 'warning');
+    if (!this.esPasswordSegura(c.passwordAdmin)) {
+      Swal.fire(
+        'Contraseña poco segura',
+        'Debe tener mínimo 8 caracteres e incluir al menos: 1 mayúscula, 1 minúscula, 1 número y 1 carácter especial (ej. @, #, $, !, *, .).',
+        'warning'
+      );
       return;
     }
 
     this.cargandoClinica = true;
-    const payload = {
-      nombreClinica: c.nombreClinica.trim(),
-      rfc,
-      logo: c.logo?.trim() || '🏥',
-      direccion: c.direccion?.trim() || null,
-      telefono,
-      descripcion: c.descripcion?.trim() || null,
-      plan: c.plan || 'Basico',
-      nombreAdmin: c.nombreAdmin.trim(),
-      correoAdmin: correo,
-      passwordAdmin: c.passwordAdmin
-    };
+    this.cdr.detectChanges();
 
-    this.http.post<any>(`${this.apiBase}/Clinicas/registrar`, payload).subscribe({
+    this.http.post<any>(`${this.apiBase}/Verificacion/enviar-codigo`, {
+      correo,
+      nombre: c.nombreAdmin.trim()
+    }).subscribe({
       next: (res) => {
         this.cargandoClinica = false;
-        if (res?.token) {
-          this.guardarSesionDesdeToken(res.token, payload.correoAdmin);
-        }
-        this.mostrarModalRegistroClinica = false;
+        this.pasoVerificacionClinica = true;
+        this.codigoClinica = '';
         this.cdr.detectChanges();
         Swal.fire({
-          title: `¡${res?.nombreClinica || 'Clínica'} registrada!`,
-          text: `Tu plan ${res?.plan || c.plan} está activo. Entrando a tu panel administrativo...`,
-          icon: 'success',
-          timer: 1800,
+          title: 'Código enviado',
+          text: res?.mensaje || `Revisa el correo ${correo} e ingresa el código de 6 dígitos.`,
+          icon: 'info',
+          timer: 2200,
           showConfirmButton: false
-        }).then(() => {
-          this.router.navigate(['/dashboard']);
         });
       },
       error: (err) => {
         this.cargandoClinica = false;
         this.cdr.detectChanges();
-        Swal.fire('Error al registrar clínica', this.extraerError(err, 'No se pudo completar el registro.'), 'error');
+        Swal.fire('No se pudo enviar el código', this.extraerError(err, 'Verifica el correo electrónico.'), 'error');
+      }
+    });
+  }
+
+  // ================= REGISTRO DE CLÍNICA (PASO 2: VALIDAR OTP Y CREAR CLÍNICA) =================
+  confirmarCodigoClinica() {
+    const c = this.registroClinica;
+    const correo = (c.correoAdmin || '').trim().toLowerCase();
+    const codigo = (this.codigoClinica || '').trim();
+
+    if (codigo.length !== 6) {
+      Swal.fire('Código incompleto', 'Ingresa los 6 dígitos que enviamos a tu correo.', 'warning');
+      return;
+    }
+
+    this.verificandoCodigoClinica = true;
+    this.cdr.detectChanges();
+
+    this.http.post<any>(`${this.apiBase}/Verificacion/validar-codigo`, { correo, codigo }).subscribe({
+      next: () => {
+        const payload = {
+          nombreClinica: c.nombreClinica.trim(),
+          rfc: (c.rfc || '').trim().toUpperCase(),
+          logo: c.logo?.trim() || '🏥',
+          direccion: c.direccion?.trim() || null,
+          telefono: (c.telefono || '').replace(/\D/g, ''),
+          descripcion: c.descripcion?.trim() || null,
+          plan: c.plan || 'Basico',
+          nombreAdmin: c.nombreAdmin.trim(),
+          correoAdmin: correo,
+          passwordAdmin: c.passwordAdmin
+        };
+
+        this.http.post<any>(`${this.apiBase}/Clinicas/registrar`, payload).subscribe({
+          next: (res) => {
+            this.verificandoCodigoClinica = false;
+            this.pasoVerificacionClinica = false;
+            this.codigoClinica = '';
+            if (res?.token) {
+              this.guardarSesionDesdeToken(res.token, payload.correoAdmin);
+            }
+            this.mostrarModalRegistroClinica = false;
+            this.cdr.detectChanges();
+            Swal.fire({
+              title: `¡${res?.nombreClinica || 'Clínica'} registrada!`,
+              text: `Correo verificado y plan ${res?.plan || c.plan} activo. Entrando a tu panel...`,
+              icon: 'success',
+              timer: 1800,
+              showConfirmButton: false
+            }).then(() => {
+              this.router.navigate(['/dashboard']);
+            });
+          },
+          error: (err) => {
+            this.verificandoCodigoClinica = false;
+            this.cdr.detectChanges();
+            Swal.fire('Error al registrar clínica', this.extraerError(err, 'No se pudo completar el registro.'), 'error');
+          }
+        });
+      },
+      error: (err) => {
+        this.verificandoCodigoClinica = false;
+        this.cdr.detectChanges();
+        Swal.fire('Código inválido', this.extraerError(err, 'El código es incorrecto o ya expiró.'), 'error');
       }
     });
   }

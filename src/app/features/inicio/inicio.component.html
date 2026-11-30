@@ -475,7 +475,7 @@
         <button (click)="mostrarModalLogin = false" class="modal-close-btn">✖</button>
       </div>
 
-      <div class="auth-tabs">
+      <div class="auth-tabs" *ngIf="!pasoVerificacionPaciente">
         <button [class.active]="modoAuth === 'login'" (click)="modoAuth = 'login'">Iniciar Sesión</button>
         <button [class.active]="modoAuth === 'registro'" (click)="modoAuth = 'registro'">Soy Paciente Nuevo</button>
       </div>
@@ -512,8 +512,8 @@
         </button>
       </div>
 
-      <!-- TAB 2: REGISTRO DE PACIENTE (VALIDACIONES ESTRICTAS) -->
-      <div class="auth-modal-body" *ngIf="modoAuth === 'registro'">
+      <!-- TAB 2 — PASO 1: FORMULARIO DE REGISTRO DE PACIENTE -->
+      <div class="auth-modal-body" *ngIf="modoAuth === 'registro' && !pasoVerificacionPaciente">
         <div class="form-row">
           <div class="form-field">
             <label>Nombre(s) *</label>
@@ -564,13 +564,13 @@
           <input type="email" [(ngModel)]="registroPaciente.correo" placeholder="paciente@correo.com">
         </div>
         <div class="form-field">
-          <label>Contraseña (mín. 6 caracteres) *</label>
+          <label>Contraseña segura (mín. 8 caracteres)</label>
           <div class="password-wrapper">
             <input
               [type]="verPasswordRegistro ? 'text' : 'password'"
               [(ngModel)]="registroPaciente.password"
               (keyup.enter)="registrarPaciente()"
-              placeholder="Mínimo 6 caracteres">
+              placeholder="Ej. Salud2026!">
             <button type="button" class="toggle-eye" (click)="verPasswordRegistro = !verPasswordRegistro" [title]="verPasswordRegistro ? 'Ocultar' : 'Mostrar'">
               <svg *ngIf="!verPasswordRegistro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -582,23 +582,62 @@
               </svg>
             </button>
           </div>
+          <div class="password-rules">
+            <span [class.ok]="evaluarPassword(registroPaciente.password).minLength">✓ 8+ caracteres</span>
+            <span [class.ok]="evaluarPassword(registroPaciente.password).mayuscula">✓ Mayúscula</span>
+            <span [class.ok]="evaluarPassword(registroPaciente.password).minuscula">✓ Minúscula</span>
+            <span [class.ok]="evaluarPassword(registroPaciente.password).numero">✓ Número</span>
+            <span [class.ok]="evaluarPassword(registroPaciente.password).especial">✓ Carácter especial</span>
+          </div>
         </div>
         <button class="btn-primary w-100" [disabled]="cargandoLogin" (click)="registrarPaciente()">
-          {{ cargandoLogin ? 'Creando tu cuenta...' : 'Registrarme como Paciente' }}
+          {{ cargandoLogin ? 'Enviando código...' : 'Continuar y Verificar Correo' }}
         </button>
+      </div>
+
+      <!-- TAB 2 — PASO 2: VERIFICACIÓN DE CÓDIGO OTP (PACIENTE) -->
+      <div class="auth-modal-body otp-step-box" *ngIf="modoAuth === 'registro' && pasoVerificacionPaciente">
+        <div class="otp-badge">📧</div>
+        <h4>Verifica tu correo electrónico</h4>
+        <p class="auth-hint">
+          Enviamos un código de 6 dígitos a <strong>{{ registroPaciente.correo }}</strong>. Ingrésalo aquí para activar tu cuenta.
+        </p>
+
+        <div class="form-field">
+          <input
+            type="tel"
+            inputmode="numeric"
+            maxlength="6"
+            class="otp-input"
+            [(ngModel)]="codigoPaciente"
+            (keydown)="soloNumeros($event)"
+            (input)="limpiarCodigoOtp($event, 'paciente')"
+            (keyup.enter)="confirmarCodigoPaciente()"
+            placeholder="000000">
+        </div>
+
+        <button class="btn-primary w-100" [disabled]="verificandoCodigoPaciente || codigoPaciente.length !== 6" (click)="confirmarCodigoPaciente()">
+          {{ verificandoCodigoPaciente ? 'Verificando y creando cuenta...' : 'Confirmar Código y Crear Cuenta' }}
+        </button>
+
+        <div class="otp-actions-row">
+          <button type="button" class="btn-link-otp" (click)="pasoVerificacionPaciente = false">← Corregir datos</button>
+          <button type="button" class="btn-link-otp" [disabled]="cargandoLogin" (click)="registrarPaciente()">Reenviar código</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- ================= MODAL: REGISTRAR NUEVA CLÍNICA + PLAN + RFC + LOGO ================= -->
+  <!-- ================= MODAL: REGISTRAR NUEVA CLÍNICA + PLAN + RFC + LOGO + OTP ================= -->
   <div class="auth-modal-overlay" *ngIf="mostrarModalRegistroClinica">
     <div class="auth-modal-box modal-wide">
       <div class="auth-modal-header">
-        <h3>🏥 Registrar Nueva Clínica</h3>
+        <h3>🏥 {{ pasoVerificacionClinica ? 'Verificar Correo de la Clínica' : 'Registrar Nueva Clínica' }}</h3>
         <button (click)="mostrarModalRegistroClinica = false" class="modal-close-btn">✖</button>
       </div>
 
-      <div class="auth-modal-body">
+      <!-- PASO 1: FORMULARIO DE CLÍNICA -->
+      <div class="auth-modal-body" *ngIf="!pasoVerificacionClinica">
         <div class="form-row">
           <div class="form-field">
             <label>Plan Seleccionado</label>
@@ -702,12 +741,12 @@
             <input type="email" [(ngModel)]="registroClinica.correoAdmin" placeholder="admin@tuclinica.com">
           </div>
           <div class="form-field">
-            <label>Contraseña (mín. 6 caracteres) *</label>
+            <label>Contraseña segura (mín. 8 caracteres) *</label>
             <div class="password-wrapper">
               <input
                 [type]="verPasswordClinica ? 'text' : 'password'"
                 [(ngModel)]="registroClinica.passwordAdmin"
-                placeholder="••••••••">
+                placeholder="Ej. Clinica2026!">
               <button type="button" class="toggle-eye" (click)="verPasswordClinica = !verPasswordClinica" [title]="verPasswordClinica ? 'Ocultar' : 'Mostrar'">
                 <svg *ngIf="!verPasswordClinica" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -722,9 +761,48 @@
           </div>
         </div>
 
+        <div class="password-rules">
+          <span [class.ok]="evaluarPassword(registroClinica.passwordAdmin).minLength">✓ 8+ caracteres</span>
+          <span [class.ok]="evaluarPassword(registroClinica.passwordAdmin).mayuscula">✓ Mayúscula</span>
+          <span [class.ok]="evaluarPassword(registroClinica.passwordAdmin).minuscula">✓ Minúscula</span>
+          <span [class.ok]="evaluarPassword(registroClinica.passwordAdmin).numero">✓ Número</span>
+          <span [class.ok]="evaluarPassword(registroClinica.passwordAdmin).especial">✓ Carácter especial</span>
+        </div>
+
         <button class="btn-primary w-100" [disabled]="cargandoClinica || subiendoLogoRegistro" (click)="registrarClinica()">
-          {{ cargandoClinica ? 'Creando clínica y configurando panel...' : 'Crear Clínica y Entrar al Panel' }}
+          {{ cargandoClinica ? 'Enviando código de verificación...' : 'Continuar y Verificar Correo' }}
         </button>
+      </div>
+
+      <!-- PASO 2: VERIFICACIÓN DE CÓDIGO OTP (CLÍNICA) -->
+      <div class="auth-modal-body otp-step-box" *ngIf="pasoVerificacionClinica">
+        <div class="otp-badge">📧</div>
+        <h4>Verifica el correo del Administrador</h4>
+        <p class="auth-hint">
+          Enviamos un código de 6 dígitos a <strong>{{ registroClinica.correoAdmin }}</strong>. Ingrésalo para crear <strong>{{ registroClinica.nombreClinica }}</strong>.
+        </p>
+
+        <div class="form-field">
+          <input
+            type="tel"
+            inputmode="numeric"
+            maxlength="6"
+            class="otp-input"
+            [(ngModel)]="codigoClinica"
+            (keydown)="soloNumeros($event)"
+            (input)="limpiarCodigoOtp($event, 'clinica')"
+            (keyup.enter)="confirmarCodigoClinica()"
+            placeholder="000000">
+        </div>
+
+        <button class="btn-primary w-100" [disabled]="verificandoCodigoClinica || codigoClinica.length !== 6" (click)="confirmarCodigoClinica()">
+          {{ verificandoCodigoClinica ? 'Creando clínica y entrando al panel...' : 'Confirmar Código y Crear Clínica' }}
+        </button>
+
+        <div class="otp-actions-row">
+          <button type="button" class="btn-link-otp" (click)="pasoVerificacionClinica = false">← Corregir datos</button>
+          <button type="button" class="btn-link-otp" [disabled]="cargandoClinica" (click)="registrarClinica()">Reenviar código</button>
+        </div>
       </div>
     </div>
   </div>

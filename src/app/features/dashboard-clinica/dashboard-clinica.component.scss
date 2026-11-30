@@ -2441,4 +2441,8 @@ $border: #e2e8f0;
   .clean-input::placeholder {
     color: transparent !important;
   }
+  /* Fuerza a que SweetAlert2 salga SIEMPRE encima de cualquier modal */
+.swal2-container {
+  z-index: 99999 !important;
+}
 }
