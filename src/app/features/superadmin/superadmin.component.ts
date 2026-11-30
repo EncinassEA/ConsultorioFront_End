@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import Swal from 'sweetalert2';
+import { API_BASE_URL } from '../../core/config/api.config';
 
 @Component({
   selector: 'app-superadmin',
@@ -13,7 +14,7 @@ import Swal from 'sweetalert2';
   styleUrls: ['./superadmin.component.scss']
 })
 export class SuperadminComponent implements OnInit {
-  private apiBase = 'https://localhost:7290/api/SuperAdmin';
+  private apiBase = API_BASE_URL + '/SuperAdmin';
 
   nombreAdmin: string = 'Administrador General';
   cargando: boolean = true;
