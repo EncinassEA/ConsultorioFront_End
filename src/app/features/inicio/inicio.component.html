@@ -33,23 +33,31 @@
 
     <!-- SESIÓN DE PACIENTE: ACCESOS DIRECTOS A CITAS, HISTORIAL Y PERFIL -->
     <div class="nav-actions patient-nav" *ngIf="usuarioLogueado && esPaciente">
-      <button class="btn-nav-chip" (click)="abrirPortalPaciente('citas')">📅 Mis Citas</button>
-      <button class="btn-nav-chip" (click)="abrirPortalPaciente('historial')">📋 Mi Historial</button>
-      <button class="btn-primary btn-profile-pill" (click)="abrirPortalPaciente('perfil')" title="Ver y editar mi perfil">
-        👤 {{ usuarioLogueado.nombre }}
+      <button class="btn-nav-chip icon-inline" (click)="abrirPortalPaciente('citas')">
+        <span class="material-symbols-outlined icon-sm">calendar_month</span> Mis Citas
+      </button>
+      <button class="btn-nav-chip icon-inline" (click)="abrirPortalPaciente('historial')">
+        <span class="material-symbols-outlined icon-sm">assignment</span> Mi Historial
+      </button>
+      <button class="btn-primary btn-profile-pill icon-inline" (click)="abrirPortalPaciente('perfil')" title="Ver y editar mi perfil">
+        <span class="material-symbols-outlined icon-sm">person</span> {{ usuarioLogueado.nombre }}
       </button>
       <button class="btn-text" (click)="cerrarSesionInicio()">Salir</button>
     </div>
 
     <!-- SESIÓN DE SUPERADMIN -->
     <div class="nav-actions" *ngIf="usuarioLogueado && esSuperAdmin">
-      <button class="btn-primary" (click)="irASuperAdmin()">🛡️ Panel SuperAdmin</button>
+      <button class="btn-primary icon-inline" (click)="irASuperAdmin()">
+        <span class="material-symbols-outlined icon-sm">admin_panel_settings</span> Panel SuperAdmin
+      </button>
       <button class="btn-text" (click)="cerrarSesionInicio()">Salir</button>
     </div>
 
     <!-- SESIÓN DE STAFF / ADMIN -->
     <div class="nav-actions" *ngIf="usuarioLogueado && !esPaciente && !esSuperAdmin">
-      <button class="btn-primary" (click)="irADashboard()">📊 Ir al Dashboard</button>
+      <button class="btn-primary icon-inline" (click)="irADashboard()">
+        <span class="material-symbols-outlined icon-sm">dashboard</span> Ir al Dashboard
+      </button>
       <button class="btn-text" (click)="cerrarSesionInicio()">Salir</button>
     </div>
   </nav>
@@ -67,7 +75,7 @@
       <div class="search-box-advanced">
         <!-- BÚSQUEDA POR CLÍNICA / SERVICIO -->
         <div class="input-group flex-2">
-          <span class="icon">🔍</span>
+          <span class="icon material-symbols-outlined">search</span>
           <input
             type="text"
             [(ngModel)]="terminoBusqueda"
@@ -81,7 +89,7 @@
         <!-- SELECTOR INNOVADOR DE ESPECIALIDADES -->
         <div class="input-group flex-1 specialty-picker-group">
           <button type="button" class="specialty-trigger" (click)="toggleSelectorEspecialidades($event)">
-            <span class="icon">{{ iconoEspecialidadSeleccionada }}</span>
+            <span class="icon material-symbols-outlined">stethoscope</span>
             <span class="trigger-text" [class.placeholder]="!especialidadSeleccionada">
               {{ especialidadSeleccionada || 'Especialidad...' }}
             </span>
@@ -102,7 +110,7 @@
                 class="spec-option"
                 [class.active]="!especialidadSeleccionada"
                 (click)="seleccionarEspecialidad(null)">
-                <span class="spec-ic">✨</span>
+                <span class="spec-ic material-symbols-outlined icon-sm">apps</span>
                 <span class="spec-name">Todas</span>
               </button>
 
@@ -112,7 +120,7 @@
                 *ngFor="let esp of especialidadesFiltradasDropdown"
                 [class.active]="especialidadSeleccionada.toLowerCase() === esp.nombre.toLowerCase()"
                 (click)="seleccionarEspecialidad(esp)">
-                <span class="spec-ic">{{ esp.icono }}</span>
+                <span class="spec-ic material-symbols-outlined icon-sm">medical_services</span>
                 <span class="spec-name">{{ esp.nombre }}</span>
                 <span class="spec-count">{{ esp.totalClinicas }}</span>
               </button>
@@ -128,7 +136,7 @@
 
         <!-- CIUDAD FIJA (CIUDAD OBREGÓN, SIN PODER MOVER) -->
         <div class="input-group flex-1 city-locked hidden-mobile" title="Disponible actualmente en Ciudad Obregón, Sonora">
-          <span class="icon">📍</span>
+          <span class="icon material-symbols-outlined">location_on</span>
           <span class="city-value">{{ ciudadFija }}</span>
         </div>
 
@@ -139,14 +147,14 @@
       <div class="quick-filters" *ngIf="especialidadesDisponibles.length">
         <span class="filter-label">Especialidades disponibles:</span>
         <button
-          class="pill-btn"
+          class="pill-btn icon-inline"
           *ngFor="let esp of especialidadesDisponibles | slice:0:6"
           [class.active]="especialidadSeleccionada.toLowerCase() === esp.nombre.toLowerCase()"
           (click)="aplicarFiltroRapido(esp)">
-          {{ esp.icono }} {{ esp.nombre }}
+          <span class="material-symbols-outlined icon-sm">medical_services</span> {{ esp.nombre }}
         </button>
-        <button class="pill-btn pill-clear" *ngIf="terminoBusqueda || especialidadSeleccionada" (click)="limpiarFiltros()">
-          ✖ Limpiar
+        <button class="pill-btn pill-clear icon-inline" *ngIf="terminoBusqueda || especialidadSeleccionada" (click)="limpiarFiltros()">
+          <span class="material-symbols-outlined icon-sm">close</span> Limpiar
         </button>
       </div>
     </div>
@@ -186,7 +194,7 @@
         <div class="card-top {{ clinica.theme }}">
           <div class="clinic-icon">
             <img *ngIf="esUrlImagen(clinica.icono)" [src]="clinica.icono" [alt]="clinica.nombre">
-            <span *ngIf="!esUrlImagen(clinica.icono)">{{ clinica.icono }}</span>
+            <span *ngIf="!esUrlImagen(clinica.icono)" class="material-symbols-outlined icon-lg">local_hospital</span>
           </div>
           <div class="status-badge" [ngClass]="{'bg-green': clinica.estado === 'Abierto', 'bg-red': clinica.estado === 'Cerrado'}">
             {{ clinica.estado }}
@@ -195,7 +203,9 @@
 
         <div class="card-bottom">
           <h3 class="hover-blue" (click)="verPerfilClinica(clinica)">{{ clinica.nombre }}</h3>
-          <p class="address hover-blue">📍 {{ clinica.direccion }}</p>
+          <p class="address hover-blue icon-inline">
+            <span class="material-symbols-outlined icon-sm">location_on</span> {{ clinica.direccion }}
+          </p>
           <p class="clinic-desc" *ngIf="clinica.descripcion">{{ clinica.descripcion }}</p>
 
           <!-- ESPECIALIDADES REALES DE LA CLÍNICA -->
@@ -205,13 +215,17 @@
               *ngFor="let esp of clinica.especialidades"
               [class.tag-soon]="esp.estado !== 'Activa'"
               (click)="aplicarFiltroRapido(esp)">
-              {{ esp.icono }} {{ esp.nombre }}
+              {{ esp.nombre }}
             </span>
           </div>
 
           <div class="stats">
-            <span class="hover-blue">👨‍⚕️ {{ clinica.totalEspecialistas }} Especialista(s)</span>
-            <span>📞 {{ clinica.telefono || 'Agenda 24/7' }}</span>
+            <span class="hover-blue icon-inline">
+              <span class="material-symbols-outlined icon-sm">stethoscope</span> {{ clinica.totalEspecialistas }} Especialista(s)
+            </span>
+            <span class="icon-inline">
+              <span class="material-symbols-outlined icon-sm">call</span> {{ clinica.telefono || 'Agenda 24/7' }}
+            </span>
           </div>
 
           <div class="card-actions">
@@ -232,7 +246,9 @@
   <section id="mapa" class="section-map container">
     <div class="map-wrapper">
       <div class="map-overlay">
-        <h3>📍 Encuentra clínicas cerca de ti</h3>
+        <h3 class="icon-inline" style="justify-content: center;">
+          <span class="material-symbols-outlined">location_on</span> Encuentra clínicas cerca de ti
+        </h3>
         <p>Espacio reservado para la integración oficial con Google Maps API. Los pacientes podrán buscar consultorios en Ciudad Obregón mediante geolocalización.</p>
         <button class="btn-primary" style="margin-top: 1rem; box-shadow: 0 4px 15px rgba(37,99,235,0.4);">Activar Mapa (Próximamente)</button>
       </div>
@@ -249,7 +265,9 @@
 
       <div class="benefits-grid">
         <div class="benefit-item" *ngFor="let ben of beneficiosPacientes">
-          <div class="benefit-icon hover-bounce">{{ ben.icono }}</div>
+          <div class="benefit-icon hover-bounce">
+            <span class="material-symbols-outlined icon-lg">{{ ben.icono }}</span>
+          </div>
           <h4 class="hover-blue">{{ ben.titulo }}</h4>
           <p>{{ ben.desc }}</p>
         </div>
@@ -344,14 +362,20 @@
   <div class="auth-modal-overlay" *ngIf="mostrarPortalPaciente">
     <div class="auth-modal-box modal-portal">
       <div class="auth-modal-header">
-        <h3>👤 Mi Portal — {{ usuarioLogueado?.nombre }}</h3>
-        <button (click)="mostrarPortalPaciente = false" class="modal-close-btn">✖</button>
+        <h3 class="icon-inline"><span class="material-symbols-outlined">person</span> Mi Portal — {{ usuarioLogueado?.nombre }}</h3>
+        <button (click)="mostrarPortalPaciente = false" class="modal-close-btn"><span class="material-symbols-outlined">close</span></button>
       </div>
 
       <div class="auth-tabs tabs-3">
-        <button [class.active]="tabPortalPaciente === 'citas'" (click)="cambiarTabPortal('citas')">📅 Mis Citas</button>
-        <button [class.active]="tabPortalPaciente === 'historial'" (click)="cambiarTabPortal('historial')">📋 Historial</button>
-        <button [class.active]="tabPortalPaciente === 'perfil'" (click)="cambiarTabPortal('perfil')">👤 Mi Perfil</button>
+        <button class="icon-inline" style="justify-content: center;" [class.active]="tabPortalPaciente === 'citas'" (click)="cambiarTabPortal('citas')">
+          <span class="material-symbols-outlined icon-sm">calendar_month</span> Mis Citas
+        </button>
+        <button class="icon-inline" style="justify-content: center;" [class.active]="tabPortalPaciente === 'historial'" (click)="cambiarTabPortal('historial')">
+          <span class="material-symbols-outlined icon-sm">assignment</span> Historial
+        </button>
+        <button class="icon-inline" style="justify-content: center;" [class.active]="tabPortalPaciente === 'perfil'" (click)="cambiarTabPortal('perfil')">
+          <span class="material-symbols-outlined icon-sm">person</span> Mi Perfil
+        </button>
       </div>
 
       <div class="auth-modal-body">
@@ -367,12 +391,15 @@
             <h4 class="portal-group-title">Citas Activas ({{ citasActivasPaciente.length }})</h4>
             <div class="portal-card" *ngFor="let c of citasActivasPaciente">
               <div class="portal-card-top">
-                <strong>🏥 {{ c.clinicaNombre || 'Clínica' }}</strong>
+                <strong class="icon-inline"><span class="material-symbols-outlined icon-sm">local_hospital</span> {{ c.clinicaNombre || 'Clínica' }}</strong>
                 <span class="portal-status" [ngClass]="c.estado === 'Pendiente' ? 'st-pendiente' : 'st-agendada'">
                   {{ c.estado }}
                 </span>
               </div>
-              <p class="portal-meta">🕒 {{ c.fechaHora | date:'medium' }} · 👨‍⚕️ {{ c.nombreDoctor }}</p>
+              <p class="portal-meta icon-inline">
+                <span class="material-symbols-outlined icon-sm">schedule</span> {{ c.fechaHora | date:'medium' }}
+                · <span class="material-symbols-outlined icon-sm">stethoscope</span> {{ c.nombreDoctor }}
+              </p>
               <p class="portal-desc">{{ c.motivoConsulta }}</p>
               <small class="portal-folio" *ngIf="c.folio">Folio: {{ c.folio }}</small>
             </div>
@@ -382,12 +409,15 @@
             <h4 class="portal-group-title">Citas Anteriores ({{ citasPasadasPaciente.length }})</h4>
             <div class="portal-card past" *ngFor="let c of citasPasadasPaciente">
               <div class="portal-card-top">
-                <strong>🏥 {{ c.clinicaNombre || 'Clínica' }}</strong>
+                <strong class="icon-inline"><span class="material-symbols-outlined icon-sm">local_hospital</span> {{ c.clinicaNombre || 'Clínica' }}</strong>
                 <span class="portal-status" [ngClass]="c.estado === 'Completada' ? 'st-completada' : 'st-cancelada'">
                   {{ c.estado }}
                 </span>
               </div>
-              <p class="portal-meta">🕒 {{ c.fechaHora | date:'medium' }} · 👨‍⚕️ {{ c.nombreDoctor }}</p>
+              <p class="portal-meta icon-inline">
+                <span class="material-symbols-outlined icon-sm">schedule</span> {{ c.fechaHora | date:'medium' }}
+                · <span class="material-symbols-outlined icon-sm">stethoscope</span> {{ c.nombreDoctor }}
+              </p>
               <p class="portal-desc">{{ c.motivoConsulta }}</p>
             </div>
           </div>
@@ -405,10 +435,13 @@
                 <strong>{{ h.diagnostico }} <span *ngIf="h.codigoCIE10">({{ h.codigoCIE10 }})</span></strong>
                 <small class="portal-date">{{ h.fechaRegistro | date:'shortDate' }}</small>
               </div>
-              <p class="portal-meta">🏥 {{ h.clinicaNombre }} · 👨‍⚕️ {{ h.nombreDoctor }}</p>
+              <p class="portal-meta icon-inline">
+                <span class="material-symbols-outlined icon-sm">local_hospital</span> {{ h.clinicaNombre }}
+                · <span class="material-symbols-outlined icon-sm">stethoscope</span> {{ h.nombreDoctor }}
+              </p>
               <p class="portal-desc"><strong>Plan:</strong> {{ h.planTerapeutico }}</p>
               <div class="receta-box" *ngIf="h.recetaMedicamentos">
-                <strong>💊 Receta:</strong>
+                <strong class="icon-inline"><span class="material-symbols-outlined icon-sm">medication</span> Receta:</strong>
                 <pre>{{ h.recetaMedicamentos }}</pre>
               </div>
             </div>
@@ -477,8 +510,8 @@
   <div class="auth-modal-overlay" *ngIf="mostrarModalLogin">
     <div class="auth-modal-box">
       <div class="auth-modal-header">
-        <h3>🔒 Medical Staff</h3>
-        <button (click)="mostrarModalLogin = false" class="modal-close-btn">✖</button>
+        <h3 class="icon-inline"><span class="material-symbols-outlined">lock</span> Medical Staff</h3>
+        <button (click)="mostrarModalLogin = false" class="modal-close-btn"><span class="material-symbols-outlined">close</span></button>
       </div>
 
       <div class="auth-tabs" *ngIf="!pasoVerificacionPaciente">
@@ -603,7 +636,7 @@
 
       <!-- TAB 2 — PASO 2: VERIFICACIÓN DE CÓDIGO OTP (PACIENTE) -->
       <div class="auth-modal-body otp-step-box" *ngIf="modoAuth === 'registro' && pasoVerificacionPaciente">
-        <div class="otp-badge">📧</div>
+        <div class="otp-badge"><span class="material-symbols-outlined icon-lg">mail</span></div>
         <h4>Verifica tu correo electrónico</h4>
         <p class="auth-hint">
           Enviamos un código de 6 dígitos a <strong>{{ registroPaciente.correo }}</strong>. Ingrésalo aquí para activar tu cuenta.
@@ -638,8 +671,11 @@
   <div class="auth-modal-overlay" *ngIf="mostrarModalRegistroClinica">
     <div class="auth-modal-box modal-wide">
       <div class="auth-modal-header">
-        <h3>🏥 {{ pasoVerificacionClinica ? 'Verificar Correo de la Clínica' : 'Registrar Nueva Clínica' }}</h3>
-        <button (click)="mostrarModalRegistroClinica = false" class="modal-close-btn">✖</button>
+        <h3 class="icon-inline">
+          <span class="material-symbols-outlined">local_hospital</span>
+          {{ pasoVerificacionClinica ? 'Verificar Correo de la Clínica' : 'Registrar Nueva Clínica' }}
+        </h3>
+        <button (click)="mostrarModalRegistroClinica = false" class="modal-close-btn"><span class="material-symbols-outlined">close</span></button>
       </div>
 
       <!-- PASO 1: FORMULARIO DE CLÍNICA -->
@@ -782,7 +818,7 @@
 
       <!-- PASO 2: VERIFICACIÓN DE CÓDIGO OTP (CLÍNICA) -->
       <div class="auth-modal-body otp-step-box" *ngIf="pasoVerificacionClinica">
-        <div class="otp-badge">📧</div>
+        <div class="otp-badge"><span class="material-symbols-outlined icon-lg">mail</span></div>
         <h4>Verifica el correo del Administrador</h4>
         <p class="auth-hint">
           Enviamos un código de 6 dígitos a <strong>{{ registroClinica.correoAdmin }}</strong>. Ingrésalo para crear <strong>{{ registroClinica.nombreClinica }}</strong>.

@@ -12,8 +12,12 @@
 
     <div class="toolbar-right">
       <div class="view-toggle">
-        <button [class.active]="vista === 'tarjetas'" (click)="vista = 'tarjetas'">⊞ Tarjetas</button>
-        <button [class.active]="vista === 'lista'" (click)="vista = 'lista'">☰ Lista</button>
+        <button class="icon-inline" [class.active]="vista === 'tarjetas'" (click)="vista = 'tarjetas'">
+          <span class="material-symbols-outlined icon-sm">grid_view</span> Tarjetas
+        </button>
+        <button class="icon-inline" [class.active]="vista === 'lista'" (click)="vista = 'lista'">
+          <span class="material-symbols-outlined icon-sm">view_list</span> Lista
+        </button>
       </div>
       <button *ngIf="puedeEditar" class="btn-primary" (click)="abrirModalNuevo()">+ Agregar Insumo</button>
       <span *ngIf="!puedeEditar" class="readonly-badge">Solo consulta</span>
@@ -25,7 +29,7 @@
     <div class="inventory-card" *ngFor="let item of inventarioFiltrado" [ngClass]="{'critical': item.estado === 'Crítico'}">
       <div class="card-head">
         <h4>{{ item.nombreProducto }}</h4>
-        <span class="icon">💊</span>
+        <span class="icon material-symbols-outlined">medication</span>
       </div>
       <div class="card-body">
         <h2 class="qty">{{ item.cantidad }} <small>{{ item.unidad }}</small></h2>

@@ -3,8 +3,12 @@
     <h3 class="section-title">Especialistas y Recepcionistas ({{ listaPersonal.length }})</h3>
     <div class="toolbar-right">
       <div class="view-toggle">
-        <button [class.active]="vistaPersonal === 'tarjetas'" (click)="vistaPersonal = 'tarjetas'">⊞ Tarjetas</button>
-        <button [class.active]="vistaPersonal === 'lista'" (click)="vistaPersonal = 'lista'">☰ Lista</button>
+        <button class="icon-inline" [class.active]="vistaPersonal === 'tarjetas'" (click)="vistaPersonal = 'tarjetas'">
+          <span class="material-symbols-outlined icon-sm">grid_view</span> Tarjetas
+        </button>
+        <button class="icon-inline" [class.active]="vistaPersonal === 'lista'" (click)="vistaPersonal = 'lista'">
+          <span class="material-symbols-outlined icon-sm">view_list</span> Lista
+        </button>
       </div>
       <button class="btn-primary" (click)="abrirModalNuevoPersonal()">+ Registrar Personal</button>
     </div>
@@ -21,7 +25,7 @@
       <div class="staff-card-top">
         <div class="staff-identity">
           <div class="staff-avatar" [style.background-color]="user.colorAgenda || '#2563eb'">
-            {{ user.rol === 'Doctor' ? '👨‍⚕️' : '💼' }}
+            <span class="material-symbols-outlined">{{ user.rol === 'Doctor' ? 'stethoscope' : 'badge' }}</span>
           </div>
           <div>
             <h4>{{ user.nombre }}</h4>
@@ -35,9 +39,9 @@
         </span>
       </div>
 
-      <p class="staff-meta">📧 {{ user.correo }}</p>
-      <p class="staff-meta">📞 {{ user.telefono || 'Sin teléfono' }}</p>
-      <p class="staff-meta" *ngIf="user.estudios">🎓 {{ user.estudios }}</p>
+      <p class="staff-meta icon-inline"><span class="material-symbols-outlined icon-sm">mail</span> {{ user.correo }}</p>
+      <p class="staff-meta icon-inline"><span class="material-symbols-outlined icon-sm">call</span> {{ user.telefono || 'Sin teléfono' }}</p>
+      <p class="staff-meta icon-inline" *ngIf="user.estudios"><span class="material-symbols-outlined icon-sm">school</span> {{ user.estudios }}</p>
       <p class="staff-cedula" *ngIf="user.cedulaProfesional">Cédula: {{ user.cedulaProfesional }}</p>
 
       <div class="staff-actions">
@@ -55,7 +59,7 @@
           Reactivar
         </button>
         <button class="btn-outline btn-danger-icon" title="Eliminar usuario" (click)="eliminarPersonal(user)">
-          🗑️
+          <span class="material-symbols-outlined icon-sm">delete</span>
         </button>
       </div>
     </div>
@@ -93,7 +97,9 @@
               <button class="btn-small" (click)="abrirModalEditarPersonal(user)">Editar</button>
               <button *ngIf="user.estado !== 'Suspendido'" class="btn-small text-warn" (click)="suspenderPersonal(user)">Suspender</button>
               <button *ngIf="user.estado === 'Suspendido'" class="btn-small text-ok" (click)="activarPersonal(user)">Reactivar</button>
-              <button class="btn-small text-danger" title="Eliminar" (click)="eliminarPersonal(user)">🗑️</button>
+              <button class="btn-small text-danger" title="Eliminar" (click)="eliminarPersonal(user)">
+                <span class="material-symbols-outlined icon-sm">delete</span>
+              </button>
             </div>
           </td>
         </tr>
@@ -114,7 +120,7 @@
           ? 'Verificar Correo del Usuario'
           : (personalEditando.id ? 'Editar Personal Clínico' : 'Registrar Personal Clínico') }}
       </h2>
-      <button class="close-btn" (click)="cerrarModalPersonal()">×</button>
+      <button class="close-btn" (click)="cerrarModalPersonal()"><span class="material-symbols-outlined">close</span></button>
     </div>
 
     <!-- PASO 1: FORMULARIO -->
@@ -223,7 +229,7 @@
 
     <!-- PASO 2: VERIFICACIÓN DE CÓDIGO OTP -->
     <div class="modal-body otp-step-box" *ngIf="pasoVerificacionPersonal">
-      <div class="otp-badge">📧</div>
+      <div class="otp-badge"><span class="material-symbols-outlined icon-lg">mail</span></div>
       <h4>Verifica el correo del nuevo perfil</h4>
       <p class="otp-hint">
         Enviamos un código de 6 dígitos a <strong>{{ personalEditando.correo }}</strong>. Ingrésalo aquí para activar su cuenta.
